@@ -22,14 +22,14 @@ from __future__ import annotations
 import argparse
 import glob
 import json
-from pathlib import Path
-
 import sys
+from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # the repository, when run as a script
+sys.path.insert(0, str(Path(__file__).resolve().parent))      # compare_ddrt, also when imported
 import pqglobal                                        # noqa: F401,E402  (sets the PocketQuake paths)
 from pqglobal.waveforms import event_id
 
@@ -120,23 +120,21 @@ def shape(lat, lon, ids, times):
                 km_southwest_of_trace_median=round(float(np.median(trace_offset(lat, lon, lat[h], lon[h]))), 2))
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--run-dir", default=str(KCR / "pipeline" / "runs" / "pinnacles2026"))
-    ap.add_argument("--work", default=str(REPO / "work" / "pinnacles2026"))
-    ap.add_argument("--write-reference", action="store_true", help="store these values as the reference")
-    a = ap.parse_args()
-    run, work = Path(a.run_dir), Path(a.work)
+RUN_DIR = KCR / "pipeline" / "runs" / "pinnacles2026"
+WORK = REPO / "work" / "pinnacles2026"
+
+
+def compute(run_dir=RUN_DIR, work=WORK):
+    """The benchmark numbers of a finished run, as a dict of groups (picks_P, ..., ldeo_ddrt)."""
+    run, work = Path(run_dir), Path(work)
     need = [work / "event_catalog.csv", work / "network_picks.csv", run / "picks",
             run / "2.HypoDD" / "01.dt.ct" / "hypoDD.reloc", run / "2.HypoDD" / "02.dt.cc" / "hypoDD.reloc"]
     need += [p for p in (glob.glob(str(run / "1.HypoInv" / "*" / "*.sum"))[:1] or [run / "1.HypoInv/<model>/*.sum"])]
     need += [p for p in (glob.glob(str(run / "3.FocalMech" / "*" / "mechanisms.csv"))[:1] or [run / "3.FocalMech/<model>/mechanisms.csv"])]
     missing = [str(p) for p in need if not Path(p).exists()]
     if missing:
-        raise SystemExit("the run is not finished (run examples/pinnacles2026.sh apply first); missing:\n  "
-                         + "\n  ".join(missing))
-    if not REFERENCE and not a.write_reference:
-        print(f"note: no {HERE / 'reference.json'}; the reference column stays empty")
+        raise FileNotFoundError("the run is not finished (run examples/pinnacles2026.sh apply first); missing:\n  "
+                                + "\n  ".join(missing))
     cat = pd.read_csv(work / "event_catalog.csv")
     cat["eid"] = [event_id(t) for t in cat.time]
     res = {}
@@ -188,16 +186,35 @@ def main():
                             plane_dip_95pct=o["plane_dip_95pct"],
                             plane_to_usgs_mww_deg=o["angle_to_moment_tensors"]["USGS Mww"]["deg"],
                             plane_to_nc_mt_deg=o["angle_to_moment_tensors"]["NC moment tensor"]["deg"])
+    return res
+
+
+def table(res):
+    """The numbers beside the reference values: one row per quantity."""
+    rows = [(f"{k}.{q}", val, REFERENCE.get(k, {}).get(q, "")) for k, sub in res.items() for q, val in sub.items()]
+    df = pd.DataFrame(rows, columns=["quantity", "this run", "reference"])
+    df["same"] = [str(a) == str(b) for a, b in zip(df["this run"], df["reference"])]
+    return df
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run-dir", default=str(RUN_DIR))
+    ap.add_argument("--work", default=str(WORK))
+    ap.add_argument("--write-reference", action="store_true", help="store these values as the reference")
+    a = ap.parse_args()
+    if not REFERENCE and not a.write_reference:
+        print(f"note: no {HERE / 'reference.json'}; the reference column stays empty")
+    try:
+        res = compute(a.run_dir, a.work)
+    except FileNotFoundError as e:
+        raise SystemExit(str(e))
     if a.write_reference:
         json.dump(res, open(HERE / "reference.json", "w"), indent=1)
-    rows = []
-    for k, sub in res.items():
-        for q, val in sub.items():
-            ref = REFERENCE.get(k, {}).get(q, "")
-            rows.append((f"{k}.{q}", val, ref))
-    w = max(len(r[0]) for r in rows)
+    df = table(res)
+    w = df.quantity.str.len().max()
     print(f"{'quantity':{w}}  {'this run':>22}  {'v0.3.0 reference':>22}")
-    for q, val, ref in rows:
+    for q, val, ref in zip(df.quantity, df["this run"], df.reference):
         print(f"{q:{w}}  {str(val):>22}  {str(ref):>22}")
 
 

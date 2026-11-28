@@ -27,7 +27,7 @@ PocketQuake (v1.18.0 or later) is a submodule, `external/PocketQuake`, and bring
 (`korea-cluster-relocation`) with it. PocketQuake-global only adds the FDSN stages and the
 global settings.
 
-**Status (v0.3.0).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
+**Status (v0.3.1).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
 end ([Benchmark](#benchmark-the-2026-pinnacles-sequence)). Also validated on the 30 largest
 events of the 2015 San Ramon swarm ([Validation](#validation-san-ramon-2015)).
 
@@ -95,6 +95,9 @@ python examples/pinnacles2026/check.py         # the numbers below, beside the r
 python examples/pinnacles2026/figure.py        # the figure at the top (PyGMT)
 python examples/pinnacles2026/compare_ddrt.py  # the comparison with LDEO below (PyGMT)
 ```
+
+Or, after the run, open [`examples/pinnacles2026/pinnacles2026.ipynb`](examples/pinnacles2026/pinnacles2026.ipynb)
+from its folder: the numbers and both figures in one notebook (shown here as executed on the reference run).
 
 **Where the results land.**
 - `work/ncsn_hypoinverse/`: NCSN's HYPOINVERSE package, downloaded once and checked against its SHA-256.
