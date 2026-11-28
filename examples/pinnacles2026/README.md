@@ -19,6 +19,9 @@ python examples/pinnacles2026/figure.py        # work/pinnacles2026/pinnacles202
 python examples/pinnacles2026/compare_ddrt.py  # work/pinnacles2026/ldeo_ddrt/ (numbers and figures, PyGMT)
 ```
 
+Or open [`pinnacles2026.ipynb`](pinnacles2026.ipynb) from this folder: the same numbers and figures in one
+notebook, through the same functions.
+
 `ALT_EXTRA= ./examples/pinnacles2026.sh apply` runs the variant with NCSN's alternate list as distributed
 (cluster `pinnacles2026_ncsnlist`); point `check.py` at it with `--run-dir` and `--work`.
 
@@ -31,6 +34,7 @@ python examples/pinnacles2026/compare_ddrt.py  # work/pinnacles2026/ldeo_ddrt/ (
 | `alternate_extra_newer_stations.txt` | the 10 east-side stations newer than NCSN's alternate list |
 | `usgs_nshm23_san_andreas.geojson` (+ `.request.json`) | the San Andreas fault trace, USGS 2023 National Seismic Hazard Model fault sections |
 | `ldeo_ddrt_sequence.txt` (+ `.request.json`) | the reference relocation: LDEO's real-time double-difference catalog for these events |
+| `pinnacles2026.ipynb` | the numbers and both figures in one notebook (committed as executed on the reference run) |
 | `reference.json` | the reference values that `check.py` prints beside a run's own |
 | `check.py` | the benchmark numbers of a run: picks against NCSN's analyst picks, located events, mechanisms, the line of epicenters, the comparison with LDEO |
 | `figure.py` | the README's header figure: stations by velocity model, NCSN's catalog against the relocation |
