@@ -3,6 +3,12 @@
 Versioning follows [Semantic Versioning](https://semver.org/). The single source of truth is
 `pqglobal.__version__`; `pyproject.toml` reads it.
 
+## 0.3.1 — 2026-11-28
+
+- `examples/pinnacles2026/pinnacles2026.ipynb`: the benchmark's numbers and both figures in one short
+  notebook, committed as executed on the reference run.
+- `check.py` and `figure.py` expose `compute()` / `table()` and `draw()` for it; as scripts they behave as before.
+
 ## 0.3.0 — 2026-11-28
 
 **Benchmark: the November 2026 Pinnacles sequence** (`examples/pinnacles2026.sh`): the 176 USGS ComCat events

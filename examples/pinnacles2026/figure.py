@@ -53,19 +53,19 @@ def relocated(run_dir, cat):
     return out
 
 
-def main():
-    ap = argparse.ArgumentParser()
-    ap.add_argument("--run-dir", default=str(KCR / "pipeline" / "runs" / "pinnacles2026"))
-    ap.add_argument("--cluster-dir", default=str(KCR / "Pinnacles2026_cluster"))
-    ap.add_argument("--work", default=str(REPO / "work" / "pinnacles2026"))
-    ap.add_argument("--out", default=str(REPO / "work" / "pinnacles2026" / "pinnacles2026.png"))
-    a = ap.parse_args()
+RUN_DIR = KCR / "pipeline" / "runs" / "pinnacles2026"
+CLUSTER_DIR = KCR / "Pinnacles2026_cluster"
+WORK = REPO / "work" / "pinnacles2026"
+
+
+def draw(run_dir=RUN_DIR, cluster_dir=CLUSTER_DIR, work=WORK):
+    """The figure (a pygmt.Figure) and a one-line note on what it shows."""
     cat = pd.read_csv(HERE / "comcat_sequence.csv")
-    rel = relocated(Path(a.run_dir), cat)
+    rel = relocated(Path(run_dir), cat)
     ms = cat[cat.id == MAINSHOCK].iloc[0]
     ms_r = rel[rel.id == MAINSHOCK].iloc[0]
-    sta = pd.read_csv(Path(a.cluster_dir) / "station_table" / "FDSN_station.csv")
-    alt = {tuple(l.split()[:2]) for l in open(Path(a.work) / "ncsn_alternate_stations.del") if l.strip()}
+    sta = pd.read_csv(Path(cluster_dir) / "station_table" / "FDSN_station.csv")
+    alt = {tuple(l.split()[:2]) for l in open(Path(work) / "ncsn_alternate_stations.del") if l.strip()}
     sta["dia"] = [(c, n) in alt for c, n in zip(sta.Code, sta.Network)]
     trace = json.load(open(HERE / "usgs_nshm23_san_andreas.geojson"))
 
@@ -139,9 +139,20 @@ def main():
         f"S 0.2c a 0.32c {red} 0.4p,black 0.4c Mw 4.98 mainshock"]) + "\n")
     fig.shift_origin(xshift=f"-{w1 + 1.3 + w2 + 1.55:.3f}c")
     fig.legend(spec=str(key), position=f"JBL+jTL+o0c/1.05c+w{total:.2f}c", box=False)
+    return fig, f"{len(rel)} relocated of {len(cat)}; {int(sta.dia.sum())} of {len(sta)} stations on Diablo"
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run-dir", default=str(RUN_DIR))
+    ap.add_argument("--cluster-dir", default=str(CLUSTER_DIR))
+    ap.add_argument("--work", default=str(WORK))
+    ap.add_argument("--out", default=str(WORK / "pinnacles2026.png"))
+    a = ap.parse_args()
+    fig, note = draw(a.run_dir, a.cluster_dir, a.work)
     Path(a.out).parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(a.out, dpi=250)
-    print(a.out, f"{len(rel)} relocated of {len(cat)}; {int(sta.dia.sum())} of {len(sta)} stations on Diablo")
+    print(a.out, note)
 
 
 if __name__ == "__main__":
