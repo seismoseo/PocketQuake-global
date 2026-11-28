@@ -27,7 +27,7 @@ PocketQuake (v1.18.0 or later) is a submodule, `external/PocketQuake`, and bring
 (`korea-cluster-relocation`) with it. PocketQuake-global only adds the FDSN stages and the
 global settings.
 
-**Status (v0.3.1).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
+**Status (v0.3.2).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
 end ([Benchmark](#benchmark-the-2026-pinnacles-sequence)). Also validated on the 30 largest
 events of the 2015 San Ramon swarm ([Validation](#validation-san-ramon-2015)).
 
@@ -97,7 +97,8 @@ python examples/pinnacles2026/compare_ddrt.py  # the comparison with LDEO below 
 ```
 
 Or, after the run, open [`examples/pinnacles2026/pinnacles2026.ipynb`](examples/pinnacles2026/pinnacles2026.ipynb)
-from its folder: the numbers and both figures in one notebook (shown here as executed on the reference run).
+from its folder: the numbers and both figures, and the rupture and the foreshocks below, in one notebook
+(shown here as executed on the reference run).
 
 **Where the results land.**
 - `work/ncsn_hypoinverse/`: NCSN's HYPOINVERSE package, downloaded once and checked against its SHA-256.
@@ -140,6 +141,14 @@ What the relocation adds, along the line of epicenters within 6 km of the mainsh
 
 The relocated sequence is a sharp line parallel to the fault, with the mainshock on it. NCSN's catalog puts
 the mainshock about 2 km north-east of its own aftershock cloud.
+
+**The rupture and the foreshocks** (notebook, `examples/pinnacles2026/rupture.py`). On the fault plane fitted to
+the 154 aftershocks (136/84), they surround an area with none inside: the largest enclosed aftershock-free
+ellipse is 3.0 km along strike × 1.47 km down dip, from the hypocenter (on its north-west edge) to 3 km
+south-east. As a uniform-stress-drop elliptical crack with the NC moment tensor's moment, its stress drop is
+14.0 MPa. Of the six foreshocks within 24 h, two (5.8 h before) lie about 7 km south-east, beyond the rupture;
+the four of the last hour surround the hypocenter within 0.4 km, and the mainshock started between the two M 3
+ones.
 
 **Against an independent relocation: LDEO's real-time double-difference catalog.** LDEO relocates every NCSN
 event in real time (Waldhauser 2009), from NCSN's picks and waveform cross-correlation, relative to the

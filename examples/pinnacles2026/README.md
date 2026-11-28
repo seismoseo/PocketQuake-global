@@ -20,7 +20,8 @@ python examples/pinnacles2026/compare_ddrt.py  # work/pinnacles2026/ldeo_ddrt/ (
 ```
 
 Or open [`pinnacles2026.ipynb`](pinnacles2026.ipynb) from this folder: the same numbers and figures in one
-notebook, through the same functions.
+notebook, through the same functions, plus the rupture of the mainshock from its aftershocks, its stress drop and
+the foreshocks (`rupture.py`).
 
 `ALT_EXTRA= ./examples/pinnacles2026.sh apply` runs the variant with NCSN's alternate list as distributed
 (cluster `pinnacles2026_ncsnlist`); point `check.py` at it with `--run-dir` and `--work`.
@@ -34,10 +35,11 @@ notebook, through the same functions.
 | `alternate_extra_newer_stations.txt` | the 10 east-side stations newer than NCSN's alternate list |
 | `usgs_nshm23_san_andreas.geojson` (+ `.request.json`) | the San Andreas fault trace, USGS 2023 National Seismic Hazard Model fault sections |
 | `ldeo_ddrt_sequence.txt` (+ `.request.json`) | the reference relocation: LDEO's real-time double-difference catalog for these events |
-| `pinnacles2026.ipynb` | the numbers and both figures in one notebook (committed as executed on the reference run) |
+| `pinnacles2026.ipynb` | the numbers, the figures, the rupture and the foreshocks in one notebook (committed as executed on the reference run) |
 | `reference.json` | the reference values that `check.py` prints beside a run's own |
 | `check.py` | the benchmark numbers of a run: picks against NCSN's analyst picks, located events, mechanisms, the line of epicenters, the comparison with LDEO |
 | `figure.py` | the README's header figure: stations by velocity model, NCSN's catalog against the relocation |
+| `rupture.py` | the rupture from the aftershocks: event classes (7 km, 24 h), the fault plane, the largest enclosed aftershock-free ellipse (optional bootstrap), its stress drop as an elliptical crack, the foreshocks' positions and crack radii; one figure |
 | `compare_ddrt.py` | NCSN's catalog, LDEO's catalog and the relocation on the same events: offset, relative differences, width of the line, the fault plane of the aftershocks; two figures |
 
 Each `.request.json` records where its file came from (URL or query), when it was retrieved, and its

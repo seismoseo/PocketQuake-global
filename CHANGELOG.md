@@ -3,6 +3,14 @@
 Versioning follows [Semantic Versioning](https://semver.org/). The single source of truth is
 `pqglobal.__version__`; `pyproject.toml` reads it.
 
+## 0.3.2 — 2026-11-28
+
+- `examples/pinnacles2026/rupture.py` and two notebook sections: the rupture of the Mw 4.98 mainshock from its
+  aftershocks (the largest enclosed aftershock-free ellipse on their fault plane: 3.0 × 1.47 km), its stress drop
+  as a uniform-stress-drop elliptical crack (Eshelby 1957; Madariaga 1977) with the NC moment tensor's moment
+  (14.0 MPa), and the foreshocks' positions against the hypocenter and the ellipse with circular crack radii from
+  their magnitudes at 3 MPa and at the mainshock's stress drop. The same method and numbers as the companion study.
+
 ## 0.3.1 — 2026-11-28
 
 - `examples/pinnacles2026/pinnacles2026.ipynb`: the benchmark's numbers and both figures in one short
