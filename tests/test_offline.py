@@ -279,3 +279,21 @@ def test_dataselect_lines_use_star_not_question_mark(tmp_path, monkeypatch):
         None, [("CI", "PDR", "", "HH"), ("CE", "14834", "10", "HN")], ev, str(tmp_path))
     assert [l[2:4] for l in seen] == [("--", "HH*"), ("10", "HN*")]
     assert rec["written"] == 0 and len(rec["missing"]) == 2
+
+
+def test_augment_merge_keeps_run_rows_and_adds_only_new_events():
+    cols = ["time", "latitude", "longitude", "depth", "magnitude", "mag_type", "source_id"]
+    old = pd.DataFrame([["2026-11-28T17:30:29.730000Z", 33.857, -118.460, 12.8, 5.01, "mw", "ci1"],
+                        ["2026-11-28T18:00:00.000000Z", 33.850, -118.470, 12.0, 2.00, "ml", "ci2"],
+                        ["2026-11-28T19:00:00.000000Z", 33.850, -118.470, 12.0, 1.50, "ml", "ci3"]], columns=cols)
+    new = pd.DataFrame([["2026-11-28T17:30:29.730000Z", 33.857, -118.460, 12.8, 5.01, "mw", "ci1"],
+                        ["2026-11-28T18:00:00.000000Z", 33.851, -118.470, 12.1, 2.10, "ml", "ci2"],   # revised
+                        ["2026-11-28T18:30:00.000000Z", 33.850, -118.470, 12.0, 3.00, "ml", "ci4"],   # new
+                        ["2026-11-28T19:00:00.400000Z", 33.850, -118.470, 12.0, 1.50, "ml", "us9"],   # same second as ci3
+                        ["2026-11-28T17:00:00.000000Z", 33.850, -118.470, 12.0, 1.20, "ml", "ci5"]],  # new, earlier
+                       columns=cols)                                             # ci3 itself is gone from ComCat
+    merged, added, dropped, revised = run.merge_catalogs(old, new)
+    assert list(added.source_id) == ["ci4", "ci5"]
+    assert list(dropped.source_id) == ["ci3"] and revised == ["ci2"]
+    assert list(merged.source_id) == ["ci5", "ci1", "ci2", "ci4", "ci3"]          # by origin, run rows unchanged
+    assert merged.set_index("source_id").loc["ci2", "magnitude"] == 2.00
