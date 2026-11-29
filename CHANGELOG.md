@@ -5,6 +5,17 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- `--augment`: adds the events of a newer catalog to a cluster this command built, with PocketQuake's own
+  augmentation (`pocketquake.augment.augment_cluster`) and the FDSN fetcher. The run's catalog keeps its rows and
+  gains the new events. The network picks of the days with new events are fetched again. The cluster module's
+  onset-window list (and mainshock id) follows the merged catalog; the module must hold exactly the settings the
+  given options produce, or the augment stops. Without `--apply` it lists the new events. First used on the
+  Manhattan Beach sequence: 85 → 116 events. There, all 85 existing pick files, HYPOINVERSE solutions and
+  dt.cc pair data came out identical. `cluster_settings()` factored out of the run; the normal path reproduces
+  the Pinnacles and Manhattan Beach cluster settings byte for byte.
+- PocketQuake pointer: c5813a8, on top of v1.18.2. It makes the augment check the cluster's own velocity models
+  (before, it checked nothing for any non-Korean cluster), stop when it cannot check, and count reused pairs
+  correctly.
 - `examples/manhattanbeach2026/`: a second example beside the Pinnacles benchmark, the first from Southern
   California (SCEDC). It covers the 85 events of the November 2026 Manhattan Beach sequence, an offshore Mw 5.01
   thrust with every station on the land side. The folder holds:

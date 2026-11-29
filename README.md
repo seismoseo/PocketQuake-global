@@ -259,6 +259,30 @@ events, for a quick test. Stations and waveforms come from `--data-service` (def
 Southern California events, `ci` ids, use SCEDC), picks from the network's own event service, chosen
 from the event ids (`--picks-service` overrides it).
 
+**Adding events to a run (`--augment`).** When the catalog grows (a sequence that is still going on),
+pass the newer catalog with the options the cluster was built with, plus `--augment`:
+
+```bash
+python -m pqglobal.run --name manhattanbeach2026a --region ManhattanBeach2026A --work work/manhattanbeach2026a \
+    --catalog-csv newer_comcat_export.csv --data-service SCEDC --radius-km 60 \
+    --velmodel examples/manhattanbeach2026/scsn_hk.csv --vpvs 1.73 --onset-mag 2.0 --cores 2 --augment [--apply]
+```
+
+This is PocketQuake's own augmentation, as in the domestic version:
+- only the new events are downloaded and picked; the existing events keep their picks;
+- HYPOINVERSE, HypoDD, the mechanisms, the bootstrap, the notebook and the report are re-run over all events, and
+  overwrite the previous results;
+- the existing HYPOINVERSE solutions are checked against a pre-augment snapshot.
+
+PocketQuake-global adds three things:
+- **the catalog:** the run's rows are kept and the new events added, matched by ComCat id, then by origin second.
+  Events ComCat has dropped or revised are listed;
+- **the network picks:** those of the days with new events are fetched again;
+- **the onset-window list:** extended to the new events of magnitude ≥ `--onset-mag`. That changes the
+  cross-correlation settings, so all pairs are recomputed; the pairs of the existing events come out the same.
+
+Without `--apply` it only lists the new events. The station set stays the cluster's.
+
 Results land where PocketQuake puts them: the cluster source folder and
 `pipeline/runs/<name>/` inside `external/PocketQuake/external/korea-cluster-relocation/`, the
 notebook in its `pipeline/notebooks/`, and the PDF report in `pipeline/runs/<name>/summary/`.
