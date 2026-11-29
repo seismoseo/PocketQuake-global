@@ -1,23 +1,27 @@
 #!/bin/bash
 # The November 2026 Manhattan Beach sequence (offshore Los Angeles), a second example beside the Pinnacles benchmark:
-# the 85 USGS ComCat events within 10 km of the Mw 5.01 mainshock of 28 Nov 2026 (ci41581136), from 30 days before
-# it to 5.6 h after it (the catalog as exported at 23:15 UTC that day). SCEDC picks, stations and waveforms; SCSN's
-# routine velocity model (Hadley-Kanamori, Vp/Vs 1.73, no station delays). A thrust under the sea, with every
-# station on the land side.
+# the USGS ComCat events within 10 km of the Mw 5.01 mainshock of 28 Nov 2026 (ci41581136), from 30 days before it.
+# Snapshot A (85 events, to 5.6 h after it, exported 28 Nov 23:15 UTC) is run first; snapshot B (116 events, to 14.3 h,
+# exported 29 Nov 08:14 UTC) is added with --augment. SCEDC picks, stations and waveforms; SCSN's routine velocity
+# model (Hadley-Kanamori, Vp/Vs 1.73, no station delays). A thrust under the sea, with every station on the land side.
 #
 #   ./examples/manhattanbeach2026.sh                   dry run: catalog, SCSN picks, station set, then the plan
 #   CORES=2 ./examples/manhattanbeach2026.sh apply     + download waveforms and run the whole pipeline (the
 #                                                      reference run used 2 cross-correlation workers)
+#   ./examples/manhattanbeach2026.sh augment           then, dry run of the augmentation to snapshot B (the same
+#                                                      search 9 h later, 116 events): lists the 31 new events
+#   CORES=2 ./examples/manhattanbeach2026.sh augment apply   adds them (--augment); the reference run is this one
 #
 # Then: python examples/manhattanbeach2026/check.py and figure.py (examples/manhattanbeach2026/README.md).
-# The cluster name ends in "a": snapshot A of a sequence that was still going on when the catalog was frozen.
+# The cluster name ends in "a": it was created for snapshot A; the augmentation keeps it.
 # On a GPU shared with other jobs, limit its memory, e.g.  XCORR_VRAM_FRACTION=0.08 XCORR_VRAM_CAP=0.12
 set -euo pipefail
 
 NAME=manhattanbeach2026a          # cluster name
 REGION=ManhattanBeach2026A        # display name / source folder prefix
 DATA=examples/manhattanbeach2026
-CATALOG=$DATA/comcat_sequence.csv
+CATALOG=$DATA/comcat_sequence.csv          # snapshot A, the first run
+CATALOG_B=$DATA/comcat_sequence_b.csv      # snapshot B, added with --augment
 VELMODEL=$DATA/scsn_hk.csv              # SCSN's routine 1-D model, Hadley-Kanamori (Hutton et al. 2010, Table 5)
 VPVS=1.73
 RADIUS_KM=60                      # stations SCSN picked, within this distance of the catalog centroid
@@ -31,7 +35,11 @@ ARGS=(--name "$NAME" --region "$REGION" --work "$WORK" --catalog-csv "$CATALOG" 
       --radius-km "$RADIUS_KM" --min-sps "$MIN_SPS" --velmodel "$VELMODEL" --vpvs "$VPVS"
       --onset-mag "$ONSET_MAG" --cores "$CORES")
 
-if [ "${1:-}" = "apply" ]; then
+if [ "${1:-}" = "augment" ]; then                # the same options, the newer catalog, --augment
+    ARGS=("${ARGS[@]/$CATALOG/$CATALOG_B}")
+    if [ "${2:-}" = "apply" ]; then python -m pqglobal.run "${ARGS[@]}" --augment --apply
+    else python -m pqglobal.run "${ARGS[@]}" --augment; fi
+elif [ "${1:-}" = "apply" ]; then
     python -m pqglobal.run "${ARGS[@]}" --apply
 else
     python -m pqglobal.run "${ARGS[@]}" --stop-after stations

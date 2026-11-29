@@ -14,11 +14,13 @@ _spec.loader.exec_module(G)
 
 
 def test_frozen_inputs_match_their_request_records():
-    for name in ("comcat_sequence", "moment_tensors"):
+    for name in ("comcat_sequence", "comcat_sequence_b", "moment_tensors"):
         req = json.load(open(EX / f"{name}.request.json"))
         assert hashlib.sha256((EX / f"{name}.csv").read_bytes()).hexdigest() == req["sha256"], name
     cat = pd.read_csv(EX / "comcat_sequence.csv")
     assert len(cat) == 85 and (cat.id == G.MAINSHOCK).sum() == 1
+    b = pd.read_csv(EX / "comcat_sequence_b.csv")
+    assert len(b) == 116 and set(cat.id) <= set(b.id)                      # snapshot B holds A (augmentation is additive)
 
 
 def test_plane_coordinates_round_trip_and_hanging_wall_sign():
@@ -55,3 +57,36 @@ def test_moment_tensor_table_and_tensor_planes():
     st, dp, rk = G.planes_of_tensor([tm.mrr, tm.mtt, tm.mpp, tm.mrt, tm.mrp, tm.mtp])[0]
     assert min(G.kagan((st, dp, rk), (95.0, 45.8, 61.6)), G.kagan((st, dp, rk), (312.9, 50.9, 116.1))) < 0.5
     assert round(float(G.crack_radius_km(5.01)), 2) == 1.82
+
+
+_pspec = importlib.util.spec_from_file_location("mb_planes", EX / "planes.py")
+import sys as _sys                                                          # noqa: E402
+_sys.modules.setdefault("geometry", G)                                     # planes.py imports geometry
+PL = importlib.util.module_from_spec(_pspec)
+_pspec.loader.exec_module(PL)
+
+
+def _cloud(rng, planes, n=60, noise=0.05):
+    pts = []
+    for (s, d), c in planes:
+        st, up, nn = G.plane_basis(s, d)
+        a, u = rng.uniform(-1.5, 1.5, n), rng.uniform(-1.0, 1.0, n)
+        pts.append(np.asarray(c) + np.outer(a, st) + np.outer(u, up) + np.outer(rng.normal(0, noise, n), nn))
+    return np.vstack(pts)
+
+
+def test_plane_test_finds_two_crossing_planes_and_not_one():
+    rng = np.random.default_rng(3)
+    two = _cloud(rng, [((106, 48), (0, 0, 0)), ((303, 43), (0.3, 0.2, 0))])
+    r = PL.plane_test(two, np.random.default_rng(1), nboot=20)[0]
+    assert r["verdict"] == "conjugate planes" and r["rms_ratio"] < 0.5
+    assert np.allclose(sorted(p["dip"] for p in r["two_planes"]), [43.21, 48.07], atol=3)   # 50 m of scatter
+    one = _cloud(rng, [((303, 43), (0, 0, 0))], n=120, noise=0.25)
+    assert PL.plane_test(one, np.random.default_rng(1), nboot=20)[0]["verdict"] == "one plane (or an unresolved volume)"
+
+
+def test_intersection_line_of_two_planes():
+    fit = lambda s, d: (np.zeros(3), G.normal_of(s, d))
+    L, x0 = PL.intersection((None, None, [fit(106.2, 48.07), fit(303.29, 43.21)]))
+    tr, pl = PL.trend_plunge(L)
+    assert np.allclose(x0, 0, atol=1e-9) and pl < 15 and (abs(tr - 117) < 15 or abs(tr - 297) < 15)

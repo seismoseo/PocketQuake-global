@@ -11,6 +11,9 @@
   fault_plane  the dt.cc aftershocks in the vertical section across each USGS Mww nodal plane: the apparent dip of the
                line through them (+ = toward the plane's dip direction; 95 % range from 1,000 event resamples), their
                distances from the plane through the hypocenter; the free plane through them
+  planes       one fault plane or two (planes.py): the single best plane, the best two-plane split (k-planes), its RMS
+               ratio, stability, the angle between the planes and to the USGS Mww planes, the verdict; the null test
+               against 500 single-plane clouds; the hypocenter's distance to each plane; their intersection line
   on_plane2    on USGS Mww plane 2 (303/43): the foreshocks (number, farthest from the hypocenter, up-dip of it);
                aftershocks up-dip of the hypocenter and within the mainshock's
                3-MPa crack radius; median distance from the hypocenter of the first 10 minutes and of the rest
@@ -32,10 +35,11 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[2]))  # the repository, 
 sys.path.insert(0, str(Path(__file__).resolve().parent))      # geometry, also when imported
 import pqglobal                                        # noqa: F401,E402  (sets the PocketQuake paths)
 import geometry as G                                   # noqa: E402
+import planes as PL                                    # noqa: E402
 
 HERE = G.HERE
 RUN_DIR, WORK = G.RUN_DIR, G.WORK
-# PocketQuake-global v0.3.3, one run from an empty folder on 2026-11-29 (see README)
+# snapshot A from an empty folder, then --augment to snapshot B, 2026-11-29 (see README)
 REFERENCE = json.load(open(HERE / "reference.json")) if (HERE / "reference.json").is_file() else {}
 
 
@@ -111,6 +115,19 @@ def compute(run_dir=RUN_DIR, work=WORK):
     res["fault_plane"].update(free_plane=[round(st, 1), round(dp, 1)],
                               free_plane_to_plane1_deg=round(G.angle_between_planes(nrm, G.normal_of(*G.USGS_MWW_1[:2])), 1),
                               free_plane_to_plane2_deg=round(G.angle_between_planes(nrm, G.normal_of(*G.USGS_MWW_2[:2])), 1))
+    # one fault plane or two
+    pr = PL.analyse(pos)[0]
+    tp = pr["two_planes"]
+    res["planes"] = dict(aftershocks=pr["n"], one_plane=pr["one_plane"], one_plane_rms_m=round(pr["one_plane_rms_km"] * 1000),
+                         plane_A=[tp[0]["strike"], tp[0]["dip"], tp[0]["events"]], plane_B=[tp[1]["strike"], tp[1]["dip"], tp[1]["events"]],
+                         rms_ratio=pr["rms_ratio"], normal_wobble_95pct_deg=[tp[0]["normal_wobble_95pct_deg"], tp[1]["normal_wobble_95pct_deg"]],
+                         angle_between_deg=pr["angle_between_deg"],
+                         A_B_to_nearest_mww_plane_deg=[min(tp[0]["angle_to"].values()), min(tp[1]["angle_to"].values())],
+                         verdict=pr["verdict"], null_rms_ratio_5_50_95=pr["null_rms_ratio_5_50_95"], null_verdict=pr["null_verdict"],
+                         median_distance_own_other_m=[round(v * 1000) for v in pr["median_distance_own_other_km"]],
+                         hypocenter_distance_to_A_B_km=pr["hypocenter_distance_to_A_B_km"],
+                         intersection_trend_plunge=pr["intersection_trend_plunge"],
+                         intersection_distance_from_hypocenter_km=pr["intersection_distance_from_hypocenter_km"])
     # on plane 2
     r0 = float(G.crack_radius_km(c.loc[G.MAINSHOCK, "magnitude"]))
     dist = np.hypot(aft.plane2_along, aft.plane2_updip)
