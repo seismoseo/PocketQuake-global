@@ -3,7 +3,7 @@
 Versioning follows [Semantic Versioning](https://semver.org/). The single source of truth is
 `pqglobal.__version__`; `pyproject.toml` reads it.
 
-## 0.3.3 — unreleased
+## 0.3.3 — 2026-11-29
 
 Fixes found on the first Southern California run (SCEDC, Manhattan Beach sequence, 2026-11-29). Results from
 NCEDC do not change: the Pinnacles benchmark's station set (42 stations, same sensors) and the SAC files of its
@@ -18,6 +18,9 @@ mainshock (117 files, byte for byte) come out identical.
   to SCEDC had removed 27 others, 12 of them picked stations within 60 km.
 - `sensors.csv` lists picked stations whose station the service has no metadata for
   ("no station metadata at <service>"); they used to vanish without a line.
+- PocketQuake pointer: v1.18.1 (734b8ed, the merge of PocketQuake#13): `--cores` now caps the location bootstrap
+  as well as the cross-correlation (before, the bootstrap ran 10 HypoDD replicas at once whatever `--cores` said).
+  Only the wall time changes.
 
 ## 0.3.2 — 2026-11-28
 
