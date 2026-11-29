@@ -1,0 +1,8 @@
+{
+ "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&latitude=33.8491936&longitude=-118.4774839&maxradiuskm=10&starttime=2026-10-29T17:30:29&endtime=2026-11-30&eventtype=earthquake&orderby=time-asc&limit=20000",
+ "search": "USGS ComCat earthquakes within 10 km of 33.8491936 N, 118.4774839 W, from 2026-10-29T17:30:29 (30 days before the mainshock)",
+ "retrieved_utc": "2026-11-28T23:15:48Z",
+ "events": 85,
+ "last_event_utc": "2026-11-28T23:07:45.380Z",
+ "sha256": "dd1ce6547ace4dbe2e951e4a29e62c9badbadb71fda2db7c3829058a5b891c1b"
+}

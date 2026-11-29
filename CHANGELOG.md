@@ -3,6 +3,22 @@
 Versioning follows [Semantic Versioning](https://semver.org/). The single source of truth is
 `pqglobal.__version__`; `pyproject.toml` reads it.
 
+## Unreleased
+
+- `examples/manhattanbeach2026/`: a second example beside the Pinnacles benchmark, the first from Southern
+  California (SCEDC). It covers the 85 events of the November 2026 Manhattan Beach sequence, an offshore Mw 5.01
+  thrust with every station on the land side. The folder holds:
+  - the run script, with SCSN's routine model from a file;
+  - the frozen catalog and the ComCat moment tensors;
+  - `check.py` with reference values; it adds the dip test across each USGS nodal plane and the sequence on the
+    fault plane;
+  - `figure.py`: a map plus a section along strike with the beachballs drawn as seen in the section, and the
+    face-on view of the fault plane through time;
+  - an executed notebook.
+
+  The main README gets a short section and two notes under Known limitations: absolute depth, and stations on
+  one side. Offline tests: `tests/test_example_manhattanbeach.py`. No package code changes.
+
 ## 0.3.3 — 2026-11-29
 
 Fixes found on the first Southern California run (SCEDC, Manhattan Beach sequence, 2026-11-29). Results from

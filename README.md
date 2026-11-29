@@ -27,8 +27,10 @@ PocketQuake (v1.18.1 or later) is a submodule, `external/PocketQuake`, and bring
 (`korea-cluster-relocation`) with it. PocketQuake-global only adds the FDSN stages and the
 global settings.
 
-**Status (v0.3.2).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
-end ([Benchmark](#benchmark-the-2026-pinnacles-sequence)). Also validated on the 30 largest
+**Status (v0.3.3).** Benchmark: the 176 events of the November 2026 Pinnacles sequence, end to
+end ([Benchmark](#benchmark-the-2026-pinnacles-sequence)). A second example from Southern California
+(SCEDC): the November 2026 Manhattan Beach sequence, an offshore thrust recorded from one side
+([Second example](#second-example-the-2026-manhattan-beach-sequence)). Also validated on the 30 largest
 events of the 2015 San Ramon swarm ([Validation](#validation-san-ramon-2015)).
 
 ## Install
@@ -181,6 +183,39 @@ benchmark's stations are east of the fault and newer; `--alternate-extra` adds t
 alone they get the Pacific-side model: the median HYPOINVERSE RMS is 0.28 s instead of 0.19 s, and the
 relocated line lies 0.58 km farther south-west with the same shape (to 7 m).
 
+## Second example: the 2026 Manhattan Beach sequence
+
+The 85 USGS ComCat events within 10 km of the Mw 5.01 mainshock of 28 November 2026 (ci41581136), offshore
+Los Angeles, from 30 days before it to 5.6 h after it. The mainshock is a thrust under the sea, so both of its
+nodal planes dip and every station lies on the land side. Picks, stations and waveforms come from SCEDC, and the
+locations use SCSN's routine velocity model (Hadley-Kanamori, Vp/Vs 1.73).
+
+It is not a benchmark. It shows what the package resolves when the network is one-sided, and what it does not.
+Every input and file is described in [`examples/manhattanbeach2026/`](examples/manhattanbeach2026/README.md).
+
+```bash
+./examples/manhattanbeach2026.sh                    # dry run: catalog, SCSN picks, the 89 stations, plan
+CORES=2 ./examples/manhattanbeach2026.sh apply      # download and the whole chain (about 4 h)
+python examples/manhattanbeach2026/check.py         # the numbers below, beside the reference values
+python examples/manhattanbeach2026/figure.py        # the figures (matplotlib)
+```
+
+![Manhattan Beach 2026: map with the moment tensors, and the section looking WNW along the strike of the NE-dipping USGS Mww nodal plane](docs/images/manhattanbeach2026.png)
+
+*Left: map in km from the relocated hypocenter, with the moment tensors posted in ComCat. Right: the true-scale
+section looking WNW along the strike of the NE-dipping USGS Mww nodal plane. The two nodal planes form an X
+through the hypocenter, and the beachballs are drawn as seen in the section, so their nodal lines run parallel
+to it. The example also shows the sequence on the fault plane, face-on, through time.*
+
+| | reference run |
+|---|---|
+| stations | 89 within 60 km (CI 60, CE 21, NP 8); azimuthal gap about 125° |
+| P picks within 0.1 s of SCSN's analysts | 80.8 % (onsets SCSN labels impulsive: 97.4 %; emergent: 67.0 %) |
+| relocated by HypoDD with cross-correlation | 80 of 85 |
+| depths against SCSN's catalog | 4.3 km deeper (S picks weighted like P; see the example's README) |
+| focal mechanisms (SKHASH) | none of quality A or B: first motions from one side do not resolve them; use the moment tensors |
+| which USGS Mww nodal plane | across plane 2 (303/43) the aftershocks deepen toward the NE (13.8°, 95 %: 4.5–21.1°); across plane 1 (106/48) they do not deepen toward the SSW |
+
 ## Use
 
 The examples are thin wrappers around `python -m pqglobal.run`. The San Ramon validation:
@@ -206,6 +241,14 @@ python -m pqglobal.run --name pinnacles2026 --region Pinnacles2026 --work work/p
     --catalog-csv examples/pinnacles2026/comcat_sequence.csv --radius-km 60 --cores 2 \
     --velmodel ncsn:gab --ncsn-multmod work/ncsn_hypoinverse/multmod5a.hyp \
     --alternate-extra examples/pinnacles2026/alternate_extra_newer_stations.txt [--apply]
+```
+
+and the Manhattan Beach example takes its data from SCEDC, with a velocity model from a file:
+
+```bash
+python -m pqglobal.run --name manhattanbeach2026a --region ManhattanBeach2026A --work work/manhattanbeach2026a \
+    --catalog-csv examples/manhattanbeach2026/comcat_sequence.csv --data-service SCEDC --radius-km 60 \
+    --velmodel examples/manhattanbeach2026/scsn_hk.csv --vpvs 1.73 --onset-mag 2.0 --cores 2 [--apply]
 ```
 
 Stages 1–3 (catalog, picks, stations) write into `--work` and are reused on a rerun.
@@ -292,7 +335,11 @@ catalog's centroid, horizontal / vertical.
 
 - **Absolute depth.** CON without station corrections puts the HYPOINVERSE locations about 2.6 km
   deeper than LDEO (rtDD showed the same with CON). The double-difference relocation brings the
-  centroid to within 0.35 km of LDEO's depth. Compare relative positions.
+  centroid to within 0.35 km of LDEO's depth. In the Manhattan Beach example (SCSN's model, S picks weighted
+  like P picks) the locations are 4.3 km deeper than SCSN's catalog. Compare relative positions.
+- **Stations on one side.** For an event offshore or at the edge of a network, SKHASH rates every mechanism D
+  (azimuthal gap > 90°), and the first motions do not constrain the mechanism: in the Manhattan Beach example
+  the mainshock's solution is 84° from the USGS moment tensor. Use moment tensors there.
 - **Vertical-only stations are not used.** In San Ramon they carry 39 % of the analyst picks
   within 60 km.
 - **The catalog-only HypoDD run (dt.ct)** uses PocketQuake's weighting, whose last iterations keep

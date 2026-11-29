@@ -1,0 +1,12 @@
+{
+ "source": "USGS ComCat event pages: the 'moment-tensor' products of the catalog's events that have one",
+ "urls": [
+  "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581136&format=geojson",
+  "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581512&format=geojson",
+  "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581864&format=geojson"
+ ],
+ "retrieved_utc": "2026-11-29T04:58:22Z",
+ "fields": "copied as posted (strings): derived-magnitude-type, derived-magnitude, scalar-moment, review-status, nodal-plane-1/2-strike/dip/rake (posted by USGS only), tensor-mrr ... tensor-mtp; moments in N m (scalar moment 3.724E+16 N m = Mw 4.98 for SCSN's, 5.49E+16 N m = Mw 5.09 for USGS Mww)",
+ "rows": 5,
+ "sha256": "611576eda464c9d0897a4ff64875a9c75169ccaf9d1e863240e4fe39c2b4b2df"
+}
