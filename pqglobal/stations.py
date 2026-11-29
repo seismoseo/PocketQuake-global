@@ -9,7 +9,8 @@ picker needs three components), and so is every unpicked sensor.
 
 Writes, into the cluster's station_table/:
   FDSN_station.csv   Network, Code, Latitude, Longitude, Elevation (m)  (the pipeline's table)
-  sensors.csv        every picked sensor in the radius with its verdict (used / why not)
+  sensors.csv        every picked sensor in the radius with its verdict (used / why not), and every picked
+                     sensor whose station the service has no metadata for ("no station metadata at ...")
   inventory.xml      response-level StationXML of the used sensors (the waveform fetcher rotates
                      with its orientations and divides by its signed sensitivities)
 """
@@ -21,6 +22,8 @@ from concurrent.futures import ThreadPoolExecutor
 import pandas as pd
 from obspy import Inventory, UTCDateTime
 from obspy.geodetics import gps2dist_azimuth
+
+from pqglobal import fdsnbulk
 
 # One sensor per station, first match wins: broadband, short-period, borehole short-period /
 # high-rate, low-gain seismometer, accelerometers. Bands not listed come after, velocity first.
@@ -42,15 +45,16 @@ def is_accelerometer(band: str) -> bool:
 def _bulk(client, lines, level):
     chunks = [lines[i:i + BULK_CHUNK] for i in range(0, len(lines), BULK_CHUNK)]
 
-    def one(ch):
+    def call(ch):
         for attempt in range(3):
             try:
                 return client.get_stations_bulk(ch, level=level)
             except Exception as e:  # noqa: BLE001
-                if "No data" in str(e) or "204" in str(e):
-                    return Inventory(networks=[], source="")
-                if attempt == 2:
+                if fdsnbulk.is_no_data(e) or attempt == 2:
                     raise
+
+    def one(ch):   # a 'no data' answer for the whole chunk is split, down to single lines (fdsnbulk)
+        return fdsnbulk.bulk(call, ch, lambda: Inventory(networks=[], source=""))
     inv = Inventory(networks=[], source="")
     with ThreadPoolExecutor(BULK_WORKERS) as ex:
         for part in ex.map(one, chunks):
@@ -116,6 +120,13 @@ def select_picked(picks_csv: str, centroid, starttime, endtime, out_dir: str,
                          elevation_m=(z.elevation if z else None),
                          kind=("acceleration" if is_accelerometer(r.band) else "velocity"),
                          verdict=verdict))
+    n_in_radius = len(rows)
+    for r in picked[picked.dist_km.isna()].itertuples():    # picked, but the service has no station for it
+        rows.append(dict(network=r.network, station=r.station, location=r.location, band=r.band,
+                         sample_rate=None, components="", dist_km=None, n_picks=int(r.n_picks),
+                         latitude=None, longitude=None, elevation_m=None,
+                         kind=("acceleration" if is_accelerometer(r.band) else "velocity"),
+                         verdict=f"no station metadata at {service}"))
     sens = pd.DataFrame(rows)
     cand = sens[sens.verdict == "candidate"].copy()
     cand["_rank"] = cand.band.map(_rank)
@@ -138,7 +149,7 @@ def select_picked(picks_csv: str, centroid, starttime, endtime, out_dir: str,
                            channel=f"{r.band}?")
     keep.write(os.path.join(out_dir, "inventory.xml"), format="STATIONXML")
     return dict(picked_stations=int(picked[["network", "station"]].drop_duplicates().shape[0]),
-                picked_sensors_in_radius=len(sens),
+                picked_sensors_in_radius=n_in_radius,
                 used_stations=len(used),
                 verdicts=sens.verdict.value_counts().to_dict(),
                 used_by_band=used.band.value_counts().to_dict())

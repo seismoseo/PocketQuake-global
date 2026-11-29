@@ -3,6 +3,22 @@
 Versioning follows [Semantic Versioning](https://semver.org/). The single source of truth is
 `pqglobal.__version__`; `pyproject.toml` reads it.
 
+## 0.3.3 — unreleased
+
+Fixes found on the first Southern California run (SCEDC, Manhattan Beach sequence, 2026-11-29). Results from
+NCEDC do not change: the Pinnacles benchmark's station set (42 stations, same sensors) and the SAC files of its
+mainshock (117 files, byte for byte) come out identical.
+
+- Waveforms: bulk dataselect lines ask for channel `HH*` instead of `HH?`. SCEDC's bulk dataselect answers
+  "no data" to a `?` wildcard, so v0.3.2 downloaded nothing from SCEDC (0 of 89 sensors per event); the fix
+  writes 87 of 89. Channel codes have three characters, so both forms select the same channels.
+- Stations: SCEDC's station service answers "no data" (HTTP 204) for a whole bulk request when one of its
+  stations is unknown to it. Such answers are now split in halves down to single lines (`pqglobal/fdsnbulk.py`)
+  instead of being read as "none of these stations exist"; in the Manhattan Beach test one NSMP station unknown
+  to SCEDC had removed 27 others, 12 of them picked stations within 60 km.
+- `sensors.csv` lists picked stations whose station the service has no metadata for
+  ("no station metadata at <service>"); they used to vanish without a line.
+
 ## 0.3.2 — 2026-11-28
 
 - `examples/pinnacles2026/rupture.py` and two notebook sections: the rupture of the Mw 4.98 mainshock from its
