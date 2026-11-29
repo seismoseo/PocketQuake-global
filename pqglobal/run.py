@@ -14,6 +14,13 @@ Stages (each one writes into --work and is reused on a rerun):
 
 --stop-after stations shows the station set before anything is downloaded. Defaults: dry run
 (prints what it would do); --apply acts.
+
+--augment adds the events of a newer catalog to a cluster this command already ran, with PocketQuake's
+own augmentation (existing events are never re-picked, existing dt.cc pairs are reused, existing
+HYPOINVERSE solutions are checked against a pre-augment snapshot): the catalog in --work keeps its
+rows and gains the new events, the network picks of the days with new events are fetched again, the
+station set stays the cluster's, and the onset-window event list is extended to new events of
+magnitude >= --onset-mag. Without --apply it only lists the new events.
 """
 from __future__ import annotations
 
@@ -24,6 +31,7 @@ import re
 import shutil
 
 import pandas as pd
+from obspy import UTCDateTime
 
 import pqglobal                                    # noqa: F401  (sets the PocketQuake paths)
 from pqglobal import catalog as catmod
@@ -114,6 +122,130 @@ def onset_events(cat, onset_mag):
     return tuple(event_id(t) for t in big.time)
 
 
+def cluster_settings(a, cat, bands):
+    """The velocity-model name and the cluster's factory arguments for this catalog (the mainshock and the
+    onset-window events depend on it), as the cluster module records them. Sets a.vpvs."""
+    big = cat.loc[cat.magnitude.idxmax()]
+    if a.velmodel.lower().startswith("ncsn:"):
+        if not a.ncsn_multmod:
+            raise SystemExit("--velmodel ncsn:<code> needs --ncsn-multmod")
+        code = a.velmodel.split(":", 1)[1]
+        vm_name = f"ncsn_{code.lower()}"[:16]
+        vm_arg, a.vpvs, note = _ncsn_velocity_model_arg(vm_name, code, a.ncsn_multmod, a.alternate_extra,
+                                                        a.work, a.vpvs)
+        print("[velmodel]", note)
+    else:
+        a.vpvs = a.vpvs or 1.747
+        layers_csv = None if a.velmodel.lower() == "con" else a.velmodel
+        vm_name = ("con" if layers_csv is None else       # names HYPOINVERSE's <name>_p.crh files
+                   re.sub(r"[^A-Za-z0-9_]", "_", os.path.splitext(os.path.basename(layers_csv))[0])[:16])
+        counts = tuple(int(x) for x in a.con_layers.split(","))
+        vm_arg = _velocity_model_arg(vm_name, counts, a.vpvs, layers_csv)
+    # the station table already is the selection (stage 3); the cluster's own radius cut, measured
+    # from this catalog's centroid (a subset's differs), gets a margin so it never cuts again
+    factory_args = (f"velocity_models=({vm_arg},), "
+                    f"sensors={tuple(bands)!r}, radius_km={a.radius_km + 10}, hypodd_vpvs={a.vpvs}, "
+                    f'mainshock_event_id="{event_id(big.time)}", '
+                    f'magnitude_label="USGS ComCat magnitude"')
+    onset = onset_events(cat, a.onset_mag)
+    if onset:
+        factory_args += (f", xcorr_pair_overrides={{frozenset({onset!r}): "
+                         f"dict(pre={ONSET_WINDOW['pre']}, post={ONSET_WINDOW['post']}, "
+                         f"bandpass={ONSET_WINDOW['bandpass']!r})}}")
+    return vm_name, factory_args, onset
+
+
+def merge_catalogs(old: pd.DataFrame, new: pd.DataFrame):
+    """The augmented catalog: every row of `old` unchanged (the run's event ids stay), plus the events of `new`
+    that `old` lacks, matched by ComCat id and then by the pipeline's event id (origin second). Returns
+    (merged, added, dropped, revised): `dropped` are old events `new` no longer lists (kept: augmentation is
+    additive); `revised` are old events whose location or magnitude `new` changed (old row kept)."""
+    old_sec = {event_id(t) for t in old.time}
+    fresh = new[~new.source_id.isin(set(old.source_id))]
+    added = fresh[[event_id(t) not in old_sec for t in fresh.time]]
+    dropped = old[~old.source_id.isin(set(new.source_id))]
+    both = old.merge(new, on="source_id", suffixes=("", "_new"))
+    revised = both[(both[["latitude", "longitude", "depth", "magnitude"]].values
+                    != both[["latitude_new", "longitude_new", "depth_new", "magnitude_new"]].values).any(axis=1)]
+    merged = pd.concat([old, added], ignore_index=True)
+    merged = merged.iloc[sorted(range(len(merged)), key=lambda i: event_id(merged.time.iloc[i]))].reset_index(drop=True)
+    return merged, added.reset_index(drop=True), dropped.reset_index(drop=True), revised.source_id.tolist()
+
+
+def augment(a):
+    """--augment: add the new events of the catalog to the cluster `a.name` that this command built, with
+    PocketQuake's augmentation (pocketquake.augment.augment_cluster) and the FDSN fetcher."""
+    import datetime as dt
+    from pocketquake import EQCYCLE_DIR
+    from pocketquake import augment as pqaug
+    cat_csv = os.path.join(a.work, "event_catalog.csv")
+    st_dir = os.path.join(a.work, "station_table")
+    module = os.path.join(EQCYCLE_DIR, "pipeline", "clusters", f"{a.name}.py")
+    for f in (cat_csv, os.path.join(st_dir, "sensors.csv"), module):
+        if not os.path.exists(f):
+            raise SystemExit(f"--augment needs the cluster this command built and its --work folder; missing {f}")
+    if a.largest:
+        raise SystemExit("--augment adds every new event of the catalog; drop --largest")
+    stamp = dt.datetime.now().strftime("%Y%m%d_%H%M%S")
+    if a.usgs_box:
+        box = tuple(float(x) for x in a.usgs_box.split(","))
+        df = catmod.from_usgs(a.start, a.end, box=box, minmagnitude=a.minmag,
+                              cache_csv=os.path.join(a.work, f"comcat_raw_{stamp}.csv"))
+    else:
+        df = catmod.from_usgs_csv(a.catalog_csv)
+    new_csv = os.path.join(a.work, f"event_catalog_new_{stamp}.csv")
+    print("[augment] newer catalog", catmod.write(df, new_csv), "->", new_csv)
+    old, new = pd.read_csv(cat_csv), pd.read_csv(new_csv)
+    merged, added, dropped, revised = merge_catalogs(old, new)
+    print(f"[augment] {len(old)} events in the run, {len(new)} in the newer catalog: {len(added)} new"
+          + (f", largest M {added.magnitude.max():.2f}" if len(added) else ""))
+    if len(dropped):
+        print(f"[augment] WARN {len(dropped)} events of the run are no longer in the catalog (kept, augmentation is "
+              f"additive): {', '.join(dropped.source_id)}")
+    if revised:
+        print(f"[augment] {len(revised)} events of the run have a revised location or magnitude in the newer "
+              f"catalog; the run keeps its rows")
+    sens = pd.read_csv(os.path.join(st_dir, "sensors.csv"), dtype={"location": str})
+    bands = sorted(sens[sens.verdict == "used"].band.unique(), key=stations._rank)
+    vm_name, old_args, old_onset = cluster_settings(a, old, bands)
+    _, new_args, new_onset = cluster_settings(a, merged, bands)
+    text = open(module).read()
+    if text.count(old_args) != 1:
+        raise SystemExit(f"[augment] {module} does not hold the settings these options give for the run's catalog; "
+                         f"augment with the options the cluster was built with")
+    if new_args != old_args:
+        print(f"[augment] cluster settings change: onset-window events {len(old_onset)} -> {len(new_onset)}"
+              + ("" if old_args.split("mainshock_event_id=")[1][:16] == new_args.split("mainshock_event_id=")[1][:16]
+                 else "; the largest event (mainshock_event_id) changes"))
+    fetcher = FDSNFetcher(service=a.data_service, pre_s=a.pre, post_s=a.post, workers=a.fetch_workers)
+    if not a.apply:
+        preview = os.path.join(a.work, "event_catalog_augment_preview.csv")
+        merged.to_csv(preview, index=False)
+        pqaug.augment_cluster(preview, a.name, velmodel=vm_name, cores=a.cores, fetcher=fetcher, dry_run=True)
+        print("[augment] dry run: pass --apply to add them")
+        return None
+    if not len(added):
+        print("[augment] nothing to add")
+        return None
+    shutil.copy2(cat_csv, f"{cat_csv}.pre_augment_{stamp}")
+    merged.to_csv(cat_csv, index=False)
+    # the network picks: the days with new events again (a day's file holds the picks known when it was fetched)
+    picks_csv, cache = os.path.join(a.work, "network_picks.csv"), os.path.join(a.work, "picks_cache")
+    for day in sorted({UTCDateTime(t).strftime("%Y%m%d") for t in added.time}):
+        f = os.path.join(cache, f"picks_{day}.csv")
+        if os.path.exists(f):
+            os.replace(f, f"{f}.pre_augment_{stamp}")
+    if os.path.exists(picks_csv):
+        shutil.copy2(picks_csv, f"{picks_csv}.pre_augment_{stamp}")
+    print("[picks]", network_picks.fetch(merged, picks_csv, cache, service=a.picks_service))
+    if new_args != old_args:
+        shutil.copy2(module, os.path.join(a.work, f"cluster_module_{a.name}.py.pre_augment_{stamp}"))
+        with open(module, "w") as fh:
+            fh.write(text.replace(old_args, new_args))
+        print(f"[augment] cluster module updated: {module}")
+    return pqaug.augment_cluster(cat_csv, a.name, velmodel=vm_name, cores=a.cores, fetcher=fetcher)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser(prog="pocketquake-global", description=__doc__, formatter_class=argparse.RawTextHelpFormatter)
     ap.add_argument("--name", required=True, help="cluster name, e.g. sanramon2015")
@@ -166,12 +298,19 @@ def main(argv=None):
                     help="shared source point for R/T back azimuths (default: each event)")
     ap.add_argument("--stop-after", choices=("catalog", "picks", "stations", "run"), default="run",
                     help="stop after this stage, e.g. stations to inspect the station set first")
+    ap.add_argument("--augment", action="store_true",
+                    help="add the new events of the catalog to the cluster --name that this command built "
+                         "(PocketQuake's augmentation: existing events are not re-picked, their dt.cc pairs are "
+                         "reused); pass the options the cluster was built with")
     ap.add_argument("--apply", action="store_true", help="download and run; without it, only print the plan")
     a = ap.parse_args(argv)
     if (not a.s_on_t and not a.orientation_csv
             and (a.orientation_missing is not None or a.rotation_reference is not None)):
         ap.error("orientation settings require --s-on-t or --orientation-csv")
     os.makedirs(a.work, exist_ok=True)
+    if a.augment:
+        augment(a)
+        return
 
     # 1. catalog
     cat_csv = os.path.join(a.work, "event_catalog.csv")
@@ -216,34 +355,7 @@ def main(argv=None):
         return
 
     # 4. PocketQuake orchestrator
-    big = cat.loc[cat.magnitude.idxmax()]
-    if a.velmodel.lower().startswith("ncsn:"):
-        if not a.ncsn_multmod:
-            raise SystemExit("--velmodel ncsn:<code> needs --ncsn-multmod")
-        code = a.velmodel.split(":", 1)[1]
-        vm_name = f"ncsn_{code.lower()}"[:16]
-        vm_arg, a.vpvs, note = _ncsn_velocity_model_arg(vm_name, code, a.ncsn_multmod, a.alternate_extra,
-                                                        a.work, a.vpvs)
-        print("[velmodel]", note)
-    else:
-        a.vpvs = a.vpvs or 1.747
-        layers_csv = None if a.velmodel.lower() == "con" else a.velmodel
-        vm_name = ("con" if layers_csv is None else       # names HYPOINVERSE's <name>_p.crh files
-                   re.sub(r"[^A-Za-z0-9_]", "_", os.path.splitext(os.path.basename(layers_csv))[0])[:16])
-        counts = tuple(int(x) for x in a.con_layers.split(","))
-        vm_arg = _velocity_model_arg(vm_name, counts, a.vpvs, layers_csv)
-    # the station table already is the selection (stage 3); the cluster's own radius cut, measured
-    # from this catalog's centroid (a subset's differs), gets a margin so it never cuts again
-    factory_args = (f"velocity_models=({vm_arg},), "
-                    f"sensors={tuple(bands)!r}, radius_km={a.radius_km + 10}, hypodd_vpvs={a.vpvs}, "
-                    f'mainshock_event_id="{event_id(big.time)}", '
-                    f'magnitude_label="USGS ComCat magnitude"')
-    onset = onset_events(cat, a.onset_mag)
-    if onset:
-        factory_args += (f", xcorr_pair_overrides={{frozenset({onset!r}): "
-                         f"dict(pre={ONSET_WINDOW['pre']}, post={ONSET_WINDOW['post']}, "
-                         f"bandpass={ONSET_WINDOW['bandpass']!r})}}")
-
+    vm_name, factory_args, onset = cluster_settings(a, cat, bands)
     def station_tables_fn(dst):
         os.makedirs(dst, exist_ok=True)
         for f in STATION_FILES:
