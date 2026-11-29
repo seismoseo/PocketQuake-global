@@ -23,7 +23,7 @@ USGS ComCat catalog (UTC)
   → PocketQuake's orchestrator and relocation pipeline
 ```
 
-PocketQuake (v1.18.0 or later) is a submodule, `external/PocketQuake`, and brings its pipeline
+PocketQuake (v1.18.1 or later) is a submodule, `external/PocketQuake`, and brings its pipeline
 (`korea-cluster-relocation`) with it. PocketQuake-global only adds the FDSN stages and the
 global settings.
 
@@ -256,7 +256,7 @@ kept separately.
 | | rule | why |
 |---|---|---|
 | catalog | USGS ComCat, UTC; of two events in the same UTC second the smaller is dropped (listed in `event_catalog.dropped.csv`) | the pipeline names an event's waveform folder by its origin second |
-| stations | the stations the network itself picked for the catalog's events, within `--radius-km` (60) of the catalog centroid, whose picked sensor has three components at >= `--min-sps` (100); one sensor per station, in the order broadband, short-period, borehole, accelerometer | the same station set as the SeisComP San Ramon study; any sensor type; picks come from the FDSN event service of the network: NCEDC for `nc` event ids (tested), SCEDC for `ci` (not yet tested), or `--picks-service` |
+| stations | the stations the network itself picked for the catalog's events, within `--radius-km` (60) of the catalog centroid, whose picked sensor has three components at >= `--min-sps` (100); one sensor per station, in the order broadband, short-period, borehole, accelerometer | the same station set as the SeisComP San Ramon study; any sensor type; picks come from the FDSN event service of the network: NCEDC for `nc` event ids (tested), SCEDC for `ci` (tested from v0.3.3, Manhattan Beach 2026), or `--picks-service` |
 | vertical-only sensors | left out | the picker needs three components |
 | waveforms | origin -240 s .. +360 s (as PocketQuake's KMA data); each channel divided by its signed sensitivity; rotated to Z/N/E with the metadata's azimuth and dip | correct polarity and orientation for 1/2/3-named, downward-pointing and negative-gain channels |
 | S cross-correlation | better of N/E by default; `--s-on-t` selects T, with optional time-dependent residual corrections from `--orientation-csv` | compares the same physical component across sensor orientation changes; P stays on Z |
