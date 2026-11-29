@@ -109,7 +109,9 @@ class FDSNFetcher:
         t0, t1 = origin - self.pre_s, origin + self.post_s
         st = Stream()
         for i in range(0, len(sensors), BULK_CHUNK):
-            lines = [(n, s, l or "--", f"{b}?", t0, t1) for n, s, l, b in sensors[i:i + BULK_CHUNK]]
+            # channel 'HH*', not 'HH?': SCEDC's bulk dataselect answers 'no data' to a '?' wildcard (checked
+            # 2026-11-29; NCEDC takes both). Channel codes have three characters, so both select the same.
+            lines = [(n, s, l or "--", f"{b}*", t0, t1) for n, s, l, b in sensors[i:i + BULK_CHUNK]]
             for attempt in range(3):
                 try:
                     st += client.get_waveforms_bulk(lines)
