@@ -1,0 +1,88 @@
+{
+ "picks_P": {
+  "pairs": 343,
+  "median_abs_s": 0.022,
+  "within_0p1": 0.808,
+  "impulsive_pairs": 155,
+  "impulsive_within_0p1": 0.974,
+  "emergent_pairs": 188,
+  "emergent_within_0p1": 0.67
+ },
+ "picks_S": {
+  "pairs": 259,
+  "median_abs_s": 0.108,
+  "within_0p1": 0.486,
+  "impulsive_pairs": 13,
+  "impulsive_within_0p1": 0.846,
+  "emergent_pairs": 246,
+  "emergent_within_0p1": 0.467
+ },
+ "located": {
+  "events": 85,
+  "hypoinverse": 85,
+  "hypodd_dtct": 80,
+  "hypodd_dtcc": 80,
+  "hypoinverse_median_rms_s": 0.34
+ },
+ "depth": {
+  "events": 80,
+  "median_offset_from_scsn_east_north_down_km": [
+   -0.47,
+   -1.38,
+   4.28
+  ],
+  "median_depth_dtcc_km": 16.32,
+  "median_depth_scsn_km": 11.91
+ },
+ "mechanisms": {
+  "events": 78,
+  "quality_A_or_B": 0,
+  "mainshock": [
+   341.8,
+   82.0,
+   -168.2
+  ],
+  "mainshock_quality": "D",
+  "mainshock_azimuthal_gap_deg": 124.9,
+  "mainshock_kagan_to_usgs_mww_deg": 84.4,
+  "mainshock_kagan_to_scsn_tmts_deg": 74.1
+ },
+ "fault_plane": {
+  "aftershocks": 73,
+  "plane1_apparent_dip": -11.3,
+  "plane1_dip_95pct": [
+   -24.3,
+   4.6
+  ],
+  "plane1_share_same_direction": 0.071,
+  "plane1_median_distance_km": 0.824,
+  "plane1_within_0p5_km": 10,
+  "plane1_hanging_wall": 67,
+  "plane2_apparent_dip": 13.8,
+  "plane2_dip_95pct": [
+   4.5,
+   21.1
+  ],
+  "plane2_share_same_direction": 0.998,
+  "plane2_median_distance_km": 0.282,
+  "plane2_within_0p5_km": 57,
+  "plane2_hanging_wall": 31,
+  "free_plane": [
+   316.6,
+   12.0
+  ],
+  "free_plane_to_plane1_deg": 58.7,
+  "free_plane_to_plane2_deg": 31.6
+ },
+ "on_plane2": {
+  "foreshocks": 6,
+  "foreshocks_max_distance_km": 0.39,
+  "foreshocks_updip": 6,
+  "aftershocks_updip": 67,
+  "mainshock_crack_radius_3MPa_km": 1.82,
+  "within_crack_radius": 56,
+  "first_10_min": 5,
+  "first_10_min_median_distance_km": 1.31,
+  "later_median_distance_km": 1.04
+ }
+}
