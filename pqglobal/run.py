@@ -149,7 +149,7 @@ def main(argv=None):
     ap.add_argument("--pre", type=float, default=240.0, help="waveform start, s before the origin (default 240)")
     ap.add_argument("--post", type=float, default=360.0, help="waveform end, s after the origin (default 360)")
     ap.add_argument("--fetch-workers", type=int, default=2, help="parallel waveform downloads (default 2)")
-    ap.add_argument("--cores", type=int, default=2, help="xcorr worker cap (memory!)")
+    ap.add_argument("--cores", type=int, default=2, help="worker cap for the cross-correlation and the location bootstrap (memory!)")
     ap.add_argument("--onset-mag", default="2.0",
                     help="cross-correlate every event pair that includes an event of at least this "
                          "magnitude on the onset only (+-0.05 s around the pick, 1-40 Hz, instead of "

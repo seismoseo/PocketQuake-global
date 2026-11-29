@@ -208,3 +208,74 @@ def test_ncsn_model_pair_follows_the_multiple_model_file(tmp_path):
                             "PSM 1 1.744 0.0", "PSM 2 1.744 0.0", "ALT 1 2")
     assert all(os.path.exists(f) for f in vm.hyp_files) and len(vm.takeoff_rows) == 2
     assert (tmp_path / "ncsn_alternate_stations.del").read_text() == "BAV   NC  A\nBPV   NC  A\n"
+
+
+class _AllOrNothing:
+    """A service like SCEDC (2026-11-29): 'no data' for a whole bulk request if one line has no data."""
+    def __init__(self, known):
+        self.known, self.calls = set(known), 0
+
+    def answer(self, lines):
+        from obspy.clients.fdsn.header import FDSNNoDataException
+        self.calls += 1
+        if any(l[1] not in self.known for l in lines):
+            raise FDSNNoDataException("No data available for request.\nHTTP Status code: 204")
+        return [l[1] for l in lines]
+
+
+def test_bulk_splits_a_no_data_answer_down_to_the_lines_without_data():
+    from pqglobal import fdsnbulk
+    lines = [("NP" if i == 37 else "CI", f"S{i:02d}", "*", "*") for i in range(40)]
+    svc = _AllOrNothing(l[1] for l in lines if l[0] == "CI")
+    got = fdsnbulk.bulk(svc.answer, lines, list)
+    assert got == [l[1] for l in lines if l[0] == "CI"]          # 39 of 40 kept, in order
+    assert svc.calls <= 2 * 6 + 1                                  # halving: about two requests per level
+    assert fdsnbulk.bulk(_AllOrNothing(()).answer, lines[:3], list) == []
+
+
+def test_bulk_raises_real_failures():
+    from pqglobal import fdsnbulk
+
+    def broken(lines):
+        raise RuntimeError("HTTP 503 service unavailable")
+    with pytest.raises(RuntimeError):
+        fdsnbulk.bulk(broken, [("CI", "PDR", "*", "*")] * 4, list)
+
+
+def test_station_bulk_keeps_the_stations_beside_an_unknown_one():
+    from obspy import Inventory
+    from obspy.core.inventory import Network, Station
+
+    class Client:
+        def __init__(self):
+            self.svc = _AllOrNothing({"PDR", "RPV", "WTT2"})
+
+        def get_stations_bulk(self, lines, level):
+            codes = self.svc.answer(lines)
+            return Inventory(networks=[Network("CI", stations=[Station(c, 33.8, -118.4, 0.0) for c in codes])],
+                             source="")
+    lines = [("CI", s, "*", "*", 0, 1) for s in ("PDR", "RPV", "WTT2")] + [("NP", "5080", "*", "*", 0, 1)]
+    inv = stations._bulk(Client(), lines, "station")
+    assert sorted(s.code for n in inv for s in n) == ["PDR", "RPV", "WTT2"]
+
+
+def test_dataselect_lines_use_star_not_question_mark(tmp_path, monkeypatch):
+    """SCEDC's bulk dataselect answers 'no data' to a '?' channel wildcard (2026-11-29); '*' selects the same."""
+    import obspy.clients.fdsn as fdsn
+    from obspy.clients.fdsn.header import FDSNNoDataException
+    seen = []
+
+    class FakeClient:
+        def __init__(self, *a, **k):
+            pass
+
+        def get_waveforms_bulk(self, lines):
+            seen.extend(lines)
+            raise FDSNNoDataException("No data available for request.")
+    monkeypatch.setattr(fdsn, "Client", FakeClient)
+    ev = dict(event_id="20261128173029", origin=UTCDateTime("2026-11-28T17:30:29.73"), lat=33.857,
+              lon=-118.46, depth=12.8, mag=5.0)
+    rec = waveforms.FDSNFetcher(service="SCEDC")._fetch_event(
+        None, [("CI", "PDR", "", "HH"), ("CE", "14834", "10", "HN")], ev, str(tmp_path))
+    assert [l[2:4] for l in seen] == [("--", "HH*"), ("10", "HN*")]
+    assert rec["written"] == 0 and len(rec["missing"]) == 2
