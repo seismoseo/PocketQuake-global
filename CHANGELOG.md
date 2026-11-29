@@ -5,6 +5,18 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- `examples/manhattanbeach2026/` now follows the sequence with `--augment`. The run on snapshot A (85 events) is
+  extended to snapshot B (116 events, to 14.3 h): `examples/manhattanbeach2026.sh augment [apply]`, with
+  `comcat_sequence_b.csv`. The reference values, figures and notebook are now those of the augmented run.
+- `examples/manhattanbeach2026/planes.py`: one fault plane or two. k-planes (k = 2, 200 starts), the stability and
+  separation criteria, a null test against 500 single-plane clouds, and the planes' intersection line.
+  - `check.py` gains the group `planes`.
+  - `figure.py` draws `manhattanbeach2026_planes.png`, whose central panel shows both planes edge-on, looking along
+    their intersection line.
+  - The example's README explains the result and its limits: two crossing planes near the two nodal planes; a single
+    bending fault is not excluded.
+  - It reproduces the project analysis it comes from exactly.
+- `moment_tensors.csv` adds the USGS Mwr of the M 3.95 and of the M 3.97 (posted later).
 - `--augment`: adds the events of a newer catalog to a cluster this command built, with PocketQuake's own
   augmentation (`pocketquake.augment.augment_cluster`) and the FDSN fetcher. The run's catalog keeps its rows and
   gains the new events. The network picks of the days with new events are fetched again. The cluster module's

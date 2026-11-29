@@ -7,6 +7,9 @@ finished run (`examples/manhattanbeach2026.sh apply`):
                                  section (the hemisphere behind it), so their nodal lines run parallel to the X
   manhattanbeach2026_plane2.png  the sequence on USGS Mww plane 2 (303/43), seen face-on from the hanging wall:
                                  all events, edge-on view, five time windows, position against time
+  manhattanbeach2026_planes.png  one fault plane or two (planes.py): the two-plane split in map view and seen along
+                                 the planes' intersection line (both edge-on), each aftershock's distance to both
+                                 planes, the planes' bootstrap orientations, the null test
 
     python examples/manhattanbeach2026/figure.py [--out-dir work/manhattanbeach2026a]
 
@@ -43,7 +46,7 @@ PCOL = {"plane 2": "#009E73", "plane 1": "#CC79A7", "fitted": "0.15"}
 PLS = {"plane 2": "-", "plane 1": (0, (5, 2.5)), "fitted": (0, (1, 1.6))}
 BB = {"us": "0.15", "ci": "#56B4E9"}           # beachball fill: USGS dark, SCSN blue
 OFF_MAX = 0.5                                  # face-on view: filled within 0.5 km of the plane, open farther
-WINDOWS = [("Foreshocks", -1e9, 0), ("0–10 min", 0, 10), ("10–60 min", 10, 60), ("1–3 h", 60, 180), ("3–5.6 h", 180, 1e9)]
+WINDOWS = [("Foreshocks", -1e9, 0), ("0–10 min", 0, 10), ("10–60 min", 10, 60), ("1–3 h", 60, 180), ("after 3 h", 180, 1e9)]
 
 
 def style():
@@ -181,7 +184,8 @@ def overview(pos, mts, coast=None):
     ax.text(-L * np.sin(a) + 0.15, -L * np.cos(a) - 0.05, "A", ha="left", va="top", fontsize=8.5, fontweight="bold")
     ax.text(L * np.sin(a) + 0.12, L * np.cos(a) + 0.12, "A′", ha="left", va="bottom", fontsize=8.5, fontweight="bold")
     events(ax, d.east, d.north, d)
-    place = {"ci41581136": (3.3, 1.5), "ci41581512": (-1.6, 3.1), "ci41581864": (-3.6, -2.2)}
+    place = {"ci41581136": (3.3, 1.5), "ci41581512": (-0.1, 3.2), "ci41581824": (-2.6, 3.2), "ci41581864": (-3.7, -2.2),
+             "ci41582168": (3.2, -1.9)}
     for r in mts.itertuples():
         bx, by = place.get(r.event, (r.east + 1.5, r.north + 1.5))
         w = 1.35 if r.event == G.MAINSHOCK else 0.95
@@ -216,13 +220,14 @@ def overview(pos, mts, coast=None):
     sx = d.east.values * np.sin(a) + d.north.values * np.cos(a)
     e_h = np.hypot(d.ex95.values * np.sin(a), d.ey95.values * np.cos(a)) / 1000
     events(ax, sx, -d.down.values, d, err=(e_h, d.ez95.values / 1000))
-    splace = {"ci41581136": (1.75, 2.35), "ci41581512": (-0.55, 2.4), "ci41581864": (-2.35, 2.4)}
+    splace = {"ci41581136": (1.75, 2.35), "ci41581512": (-0.2, 2.4), "ci41581824": (-1.55, 2.4), "ci41581864": (-2.9, 2.4),
+              "ci41582168": (2.4, -0.8)}
     for r in mts.itertuples():
         bx, by = splace.get(r.event, (r.east, 2.4))
         w = 1.05 if r.event == G.MAINSHOCK else 0.78
         ax.plot([r.east * np.sin(a) + r.north * np.cos(a), bx], [-r.down, by], color="0.3", lw=0.6, zorder=5)
         beachball(ax, G.section_view((r.strike, r.dip, r.rake), SEC), (bx, by), w, BB[r.source])
-        ax.text(bx, by - w / 2 - 0.1, f"M {r.magnitude:.2f}\n{r.solution}", ha="center", va="top", fontsize=6.3, zorder=21,
+        ax.text(bx, by - w / 2 - 0.1, f"M {r.magnitude:.2f}\n{r.solution}", ha="center", va="top", fontsize=5.9, zorder=21,
                 bbox=dict(fc="white", ec="none", pad=0.4, alpha=0.85))
     box = dict(fc="white", ec="none", pad=0.6)
     ax.text(xr[0] + 0.1, yr[1] - 0.12, "A  (SSW)", ha="left", va="top", fontsize=8, fontweight="bold", bbox=box, zorder=22)
@@ -340,8 +345,122 @@ def plane_view(pos):
     return fig
 
 
+PCOLS = ["#0072B2", "#E69F00"]                    # plane A, plane B of the two-plane split
+
+
+def _pole_xy(n):
+    v = np.asarray(n, float)
+    v = -v if v[2] < 0 else v                       # downward pole (east, north, down)
+    i = np.degrees(np.arccos(min(1.0, v[2])))
+    rr = np.sqrt(2) * np.sin(np.radians(i) / 2)
+    az = np.arctan2(v[0], v[1])
+    return rr * np.sin(az), rr * np.cos(az)
+
+
+def planes_view(pos, analysis=None):
+    """One fault plane or two: (a) map, (b) both planes edge-on (looking along their intersection line), (c) each
+    aftershock's distance to both planes, (d) the planes' poles with their bootstrap orientations, (e) the null test."""
+    import planes as PL
+    style()
+    res, aft, one, two, boot, null, L, x0 = analysis or PL.analyse(pos)
+    lab = (aft.group == "B").values.astype(int)
+    X = aft[["east", "north", "down"]].values
+    tp = res["two_planes"]
+    names = [f"Plane A {tp[0]['strike']:.0f}/{tp[0]['dip']:.0f} ({tp[0]['events']})", f"Plane B {tp[1]['strike']:.0f}/{tp[1]['dip']:.0f} ({tp[1]['events']})"]
+    fig = plt.figure(figsize=(7.4, 6.4))
+    gs = fig.add_gridspec(2, 3, hspace=0.42, wspace=0.42, height_ratios=[1.15, 1])
+    ax = [fig.add_subplot(gs[0, 0]), fig.add_subplot(gs[0, 1:]), fig.add_subplot(gs[1, 0]), fig.add_subplot(gs[1, 1]),
+          fig.add_subplot(gs[1, 2])]
+    a0 = ax[0]
+    for j in (0, 1):
+        k = lab == j
+        a0.scatter(X[k, 0], X[k, 1], s=12, color=PCOLS[j], edgecolor="k", lw=0.3, zorder=3, label=names[j])
+        cc, nn = two[2][j]
+        st, dp = PL.sd(nn)
+        s_, dd = np.radians(st), np.radians(st + 90)
+        a0.plot(cc[0] + np.array([-1.2, 1.2]) * np.sin(s_), cc[1] + np.array([-1.2, 1.2]) * np.cos(s_), color=PCOLS[j], lw=2.2, zorder=4)
+        a0.plot([cc[0], cc[0] + 0.35 * np.sin(dd)], [cc[1], cc[1] + 0.35 * np.cos(dd)], color=PCOLS[j], lw=2.2, zorder=4)
+        end = cc[:2] + 1.2 * np.array([np.sin(s_), np.cos(s_)])
+        a0.text(end[0] + 0.2 * np.sin(dd), end[1] + 0.2 * np.cos(dd), f"dip {dp:.0f}°", color=PCOLS[j], fontsize=7, ha="center",
+                va="center", zorder=5, bbox=dict(fc="white", ec="none", pad=0.2))
+    Lh = np.array([L[0], L[1]]) / max(np.hypot(L[0], L[1]), 1e-9)
+    a0.plot(x0[0] + np.array([-2.5, 2.5]) * Lh[0], x0[1] + np.array([-2.5, 2.5]) * Lh[1], color="k", lw=0.8, ls=(0, (4, 2)), zorder=2,
+            label="Intersection line (map trace)")
+    a0.scatter([0], [0], marker="*", s=160, color=MAIN, edgecolor="k", lw=0.5, zorder=6)
+    a0.set_xlim(-3.6, 2.0)
+    a0.set_ylim(-2.4, 2.6)
+    a0.set_aspect("equal")
+    a0.set_xlabel("East (km)")
+    a0.set_ylabel("North (km)")
+    # (b) looking along the intersection line: both planes edge-on
+    a1 = ax[1]
+    right, up = PL.view_basis(L)
+    Pe = PL.enu(X)
+    for j in (0, 1):
+        k = lab == j
+        a1.scatter(Pe[k] @ right, Pe[k] @ up, s=14, color=PCOLS[j], edgecolor="k", lw=0.3, zorder=3)
+        cc, nn = two[2][j]
+        dvec = np.cross(PL.enu(nn), L)
+        line = PL.enu(cc)[None, :] + np.array([-4, 4])[:, None] * dvec[None, :]
+        a1.plot(line @ right, line @ up, color=PCOLS[j], lw=2.0, zorder=2)
+    a1.scatter([0], [0], marker="*", s=180, color=MAIN, edgecolor="k", lw=0.5, zorder=5)
+    a1.scatter([x0 @ right], [x0 @ up], marker="x", s=40, color="k", zorder=6)
+    a1.set_xlim(-2.6, 2.6)
+    a1.set_ylim(-1.6, 2.0)
+    a1.set_aspect("equal")
+    tr, pl = PL.trend_plunge(L)
+    a1.set_title(f"Both planes edge-on\nlooking along the intersection line ({tr:.0f}°, plunge {pl:.0f}°)", fontsize=8)
+    a1.set_xlabel(f"Screen right (km), toward ~{np.degrees(np.arctan2(right[0], right[1])) % 360:.0f}°")
+    a1.set_ylabel("Screen up (km), ~vertical")
+    # (c) distances to both planes
+    a2 = ax[2]
+    for j in (0, 1):
+        k = lab == j
+        a2.scatter(aft.dist_to_A_km[k], aft.dist_to_B_km[k], s=12, color=PCOLS[j], edgecolor="k", lw=0.3, zorder=3)
+    a2.axvline(0, color=PCOLS[0], lw=1.0)
+    a2.axhline(0, color=PCOLS[1], lw=1.0)
+    a2.set_xlim(-1.3, 1.3)
+    a2.set_ylim(-1.3, 1.3)
+    a2.set_aspect("equal")
+    a2.set_xlabel("Distance to plane A (km)")
+    a2.set_ylabel("Distance to plane B (km)")
+    # (d) poles
+    a3 = ax[3]
+    th = np.linspace(0, 2 * np.pi, 361)
+    a3.plot(np.cos(th), np.sin(th), color="k", lw=0.8)
+    for j in (0, 1):
+        xy = np.array([_pole_xy(n) for n in boot[j]])
+        a3.scatter(xy[:, 0], xy[:, 1], s=3, color=PCOLS[j], alpha=0.35, lw=0, zorder=2)
+        a3.plot(*_pole_xy(two[2][j][1]), "o", color=PCOLS[j], mec="k", mew=0.6, ms=7, zorder=4)
+    a3.plot(*_pole_xy(one[2][0][1]), "s", color="0.4", mec="k", mew=0.5, ms=6, zorder=4, label="One plane")
+    for nm, sdr, mk in (("USGS Mww plane 1", G.USGS_MWW_1, "^"), ("USGS Mww plane 2", G.USGS_MWW_2, "v")):
+        a3.plot(*_pole_xy(G.normal_of(*sdr[:2])), mk, color="white", mec="k", mew=1.0, ms=7, zorder=5, label=nm)
+    a3.set_aspect("equal")
+    a3.axis("off")
+    a3.text(0, 1.04, "N", ha="center", va="bottom", fontsize=8)
+    a3.set_title("Poles (lower hemisphere);\n200 resamples as dots", fontsize=8, pad=14)
+    # (e) null test
+    a4 = ax[4]
+    a4.hist(null, bins=np.arange(0.3, 0.9, 0.01), color="0.6", edgecolor="0.3", lw=0.3)
+    a4.axvline(res["null_rms_ratio_5_50_95"][0], color="0.2", lw=0.8, ls=(0, (3, 2)))
+    a4.axvline(res["rms_ratio"], color=MAIN, lw=1.6)
+    a4.axvline(0.5, color="k", lw=0.8, ls=(0, (1, 1.5)))
+    a4.set_xlabel("RMS ratio, two planes / one")
+    a4.set_ylabel("Synthetic single-plane clouds")
+    a4.text(res["rms_ratio"] - 0.005, a4.get_ylim()[1] * 0.97, "observed", color=MAIN, fontsize=7, ha="right", va="top", rotation=90)
+    h, l_ = a0.get_legend_handles_labels()
+    h3, l3 = a3.get_legend_handles_labels()
+    extra = [Line2D([], [], marker="*", ls="", ms=10, mfc=MAIN, mec="k", label="Mainshock hypocenter"),
+             Line2D([], [], marker="x", ls="", ms=6, color="k", label="Intersection line, nearest the hypocenter")]
+    fig.legend(h + extra + h3, l_ + [x.get_label() for x in extra] + l3, loc="lower center", bbox_to_anchor=(0.5, 0.95), ncol=3,
+               fontsize=7.2).set_zorder(50)
+    for a_, c_ in zip(ax, "abcde"):
+        letter(a_, c_)
+    return fig
+
+
 def draw(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
-    """Both figures of a finished run; returns their paths."""
+    """The three figures of a finished run; returns their paths."""
     out = Path(out_dir) if out_dir else Path(work)
     out.mkdir(parents=True, exist_ok=True)
     pos = G.positions(run_dir, work)
@@ -349,7 +468,8 @@ def draw(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     h = pos.attrs["hypocenter"]
     paths = []
     for fig, name in ((overview(pos, mts, coastline_km(h["lat"], h["lon"])), "manhattanbeach2026.png"),
-                      (plane_view(pos), "manhattanbeach2026_plane2.png")):
+                      (plane_view(pos), "manhattanbeach2026_plane2.png"),
+                      (planes_view(pos), "manhattanbeach2026_planes.png")):
         fig.savefig(out / name, dpi=200, bbox_inches="tight")
         plt.close(fig)
         paths.append(out / name)
