@@ -186,6 +186,75 @@ def compute(run_dir=RUN_DIR, work=WORK):
                             plane_dip_95pct=o["plane_dip_95pct"],
                             plane_to_usgs_mww_deg=o["angle_to_moment_tensors"]["USGS Mww"]["deg"],
                             plane_to_nc_mt_deg=o["angle_to_moment_tensors"]["NC moment tensor"]["deg"])
+    res["relocated_catalog"] = catalog_check(relocated_catalog(run, work), HERE / "pinnacles2026_relocated.csv")
+    return res
+
+
+CATALOG_COLUMNS = ["event", "time", "magnitude", "magnitude_type",
+                   "comcat_latitude", "comcat_longitude", "comcat_depth_km",
+                   "hypoinverse_time", "hypoinverse_latitude", "hypoinverse_longitude", "hypoinverse_depth_km", "hypoinverse_rms_s",
+                   "dtct_time", "dtct_latitude", "dtct_longitude", "dtct_depth_km", "dtct_err95_east_m", "dtct_err95_north_m",
+                   "dtct_err95_depth_m",
+                   "dtcc_time", "dtcc_latitude", "dtcc_longitude", "dtcc_depth_km", "dtcc_err95_east_m", "dtcc_err95_north_m",
+                   "dtcc_err95_depth_m"]
+
+
+def relocated_catalog(run_dir=RUN_DIR, work=WORK):
+    """One row per catalog event: ComCat's solution, HYPOINVERSE's, and HypoDD's from catalog (dt.ct) and
+    cross-correlation (dt.cc) differences with their bootstrap 95 % half-widths; blank where an event was not located.
+    Solutions are matched to events by HypoDD's event id (cuspid) through the HYPOINVERSE phase file."""
+    from pipeline.core import sumio
+    from pqglobal.waveforms import event_id
+    run, work = Path(run_dir), Path(work)
+    cat = pd.read_csv(work / "event_catalog.csv")
+    eid2src = dict(zip([event_id(t) for t in cat.time], cat.source_id))
+    cusp, cur = {}, None
+    for ln in open(glob.glob(str(run / "1.HypoInv" / "PHS" / "*.phs"))[0]):
+        if ln[:2] == "20" and len(ln.rstrip()) <= 40:
+            cur = ln[:14]
+        elif ln.startswith(" " * 66):
+            cusp[int(ln.strip())] = eid2src[cur]
+    iso = lambda t: pd.Timestamp(t).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    out = pd.DataFrame(dict(event=cat.source_id, time=[iso(pd.Timestamp(t).tz_localize(None)) for t in cat.time],
+                            magnitude=cat.magnitude, magnitude_type=cat.mag_type, comcat_latitude=cat.latitude,
+                            comcat_longitude=cat.longitude, comcat_depth_km=cat.depth)).set_index("event")
+    s = sumio.read_sum(glob.glob(str(run / "1.HypoInv" / "*" / "*.sum"))[0])
+    for r in s.itertuples():
+        e = cusp[int(r.id)]
+        out.loc[e, ["hypoinverse_time", "hypoinverse_latitude", "hypoinverse_longitude", "hypoinverse_depth_km",
+                    "hypoinverse_rms_s"]] = [iso(str(r.time).replace("Z", "")), r.lat, r.lon, r.depth, r.rms]
+    for key, sub in (("dtct", "01.dt.ct"), ("dtcc", "02.dt.cc")):
+        r = pd.read_csv(run / "2.HypoDD" / sub / "hypoDD.reloc", sep=r"\s+", header=None, names=RELOC_COLS)
+        t = pd.to_datetime(dict(year=r.yr, month=r.mo, day=r.dy, hour=r.hr, minute=r.mi)) + pd.to_timedelta(r.sc, "s")
+        be = pd.read_csv(run / "2.HypoDD" / sub / "bootstrap_errors.csv", comment="#").set_index("id")
+        for i, row in r.iterrows():
+            e = cusp[int(row.id)]
+            err = [be.loc[row.id, k] if row.id in be.index else np.nan for k in ("ex95", "ey95", "ez95")]
+            out.loc[e, [f"{key}_time", f"{key}_latitude", f"{key}_longitude", f"{key}_depth_km",
+                        f"{key}_err95_east_m", f"{key}_err95_north_m", f"{key}_err95_depth_m"]] = [iso(t[i]), row.lat, row.lon, row.depth, *err]
+    out = out.reset_index()[CATALOG_COLUMNS]
+    for c in out.columns:
+        if c.endswith(("latitude", "longitude")):
+            out[c] = pd.to_numeric(out[c]).round(5)
+        elif c.endswith(("depth_km", "rms_s")):
+            out[c] = pd.to_numeric(out[c]).round(3)
+        elif "err95" in c:
+            out[c] = pd.to_numeric(out[c]).round(0).astype("Int64")
+    return out
+
+
+def catalog_check(df, path):
+    """The committed relocated catalog against this run's: rows, events relocated, largest dt.cc difference (m)."""
+    res = dict(events=int(len(df)), hypoinverse=int(df.hypoinverse_latitude.notna().sum()),
+               dtct=int(df.dtct_latitude.notna().sum()), dtcc=int(df.dtcc_latitude.notna().sum()))
+    if Path(path).is_file():
+        f = pd.read_csv(path).set_index("event")
+        d = df.set_index("event").loc[f.index]
+        dx = (d.dtcc_longitude - f.dtcc_longitude) * 111195 * np.cos(np.radians(f.dtcc_latitude))
+        dy = (d.dtcc_latitude - f.dtcc_latitude) * 111195
+        dz = (d.dtcc_depth_km - f.dtcc_depth_km) * 1000
+        res.update(same_events_as_file=bool(set(f.index) == set(df.event)),
+                   max_dtcc_difference_from_file_m=round(float(np.nanmax(np.sqrt(dx ** 2 + dy ** 2 + dz ** 2))), 1))
     return res
 
 
@@ -202,9 +271,13 @@ def main():
     ap.add_argument("--run-dir", default=str(RUN_DIR))
     ap.add_argument("--work", default=str(WORK))
     ap.add_argument("--write-reference", action="store_true", help="store these values as the reference")
+    ap.add_argument("--write-catalog", action="store_true", help="write this run's relocated catalog to pinnacles2026_relocated.csv")
     a = ap.parse_args()
     if not REFERENCE and not a.write_reference:
         print(f"note: no {HERE / 'reference.json'}; the reference column stays empty")
+    if a.write_catalog:
+        relocated_catalog(a.run_dir, a.work).to_csv(HERE / "pinnacles2026_relocated.csv", index=False)
+        print("wrote", HERE / "pinnacles2026_relocated.csv")
     try:
         res = compute(a.run_dir, a.work)
     except FileNotFoundError as e:
