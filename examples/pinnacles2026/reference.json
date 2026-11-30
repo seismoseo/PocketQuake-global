@@ -68,5 +68,13 @@
   ],
   "plane_to_usgs_mww_deg": 2.1,
   "plane_to_nc_mt_deg": 11.3
+ },
+ "relocated_catalog": {
+  "events": 176,
+  "hypoinverse": 176,
+  "dtct": 163,
+  "dtcc": 172,
+  "same_events_as_file": true,
+  "max_dtcc_difference_from_file_m": 0.0
  }
 }

@@ -36,8 +36,9 @@ the foreshocks (`rupture.py`).
 | `usgs_nshm23_san_andreas.geojson` (+ `.request.json`) | the San Andreas fault trace, USGS 2023 National Seismic Hazard Model fault sections |
 | `ldeo_ddrt_sequence.txt` (+ `.request.json`) | the reference relocation: LDEO's real-time double-difference catalog for these events |
 | `pinnacles2026.ipynb` | the numbers, the figures, the rupture and the foreshocks in one notebook (committed as executed on the reference run) |
+| `pinnacles2026_relocated.csv` | **the relocated catalog** of the reference run, one row per ComCat event: ready to download (below) |
 | `reference.json` | the reference values that `check.py` prints beside a run's own |
-| `check.py` | the benchmark numbers of a run: picks against NCSN's analyst picks, located events, mechanisms, the line of epicenters, the comparison with LDEO |
+| `check.py` | the benchmark numbers of a run (and `--write-catalog`, the relocated catalog): picks against NCSN's analyst picks, located events, mechanisms, the line of epicenters, the comparison with LDEO |
 | `figure.py` | the README's header figure: stations by velocity model, NCSN's catalog against the relocation |
 | `rupture.py` | the rupture from the aftershocks: event classes (7 km, 24 h), the fault plane, the largest enclosed aftershock-free ellipse (optional bootstrap), its stress drop as an elliptical crack, the foreshocks' positions and crack radii; one figure |
 | `compare_ddrt.py` | NCSN's catalog, LDEO's catalog and the relocation on the same events: offset, relative differences, width of the line, the fault plane of the aftershocks; two figures |
@@ -96,6 +97,29 @@ you use it.
 `work/ncsn_hypoinverse/` and checks its SHA-256): the gradient models `gab.crt` and `dia.crt`, the station
 delays `gab5.del`, the P-to-S ratios, and the alternate list, all read from `multmod5a.hyp` as NCSN uses
 them.
+
+## The relocated catalog: `pinnacles2026_relocated.csv`
+
+For a quick look without running anything: the reference run's locations, one row per ComCat event, with blanks where
+an event was not located.
+
+| columns | what they hold |
+|---|---|
+| `event`, `time`, `magnitude`, `magnitude_type` | the ComCat event id, origin time (UTC) and magnitude |
+| `comcat_latitude`, `comcat_longitude`, `comcat_depth_km` | the network's own location, as in ComCat |
+| `hypoinverse_*` | the absolute location from PocketQuake-global's picks: origin time, latitude, longitude, depth (km), RMS residual (s) |
+| `dtct_*` | the HypoDD relocation from catalog differential times: origin time, latitude, longitude, depth (km), and the bootstrap 95 % half-widths east, north and in depth (m) |
+| `dtcc_*` | the same for the relocation with waveform cross-correlation, the one the figures use |
+
+- **176 events:** 176 located by HYPOINVERSE, 163 relocated from catalog differences (dt.ct) and 172 with cross-correlation
+  (dt.cc). The median 95 % half-widths for dt.cc are 9 m east, 8 m north and 21 m in depth.
+- **Relative positions are the strong part.** Against LDEO's real-time double-difference catalog, the whole cloud is
+  offset by 0.52 km horizontally and 0.40 km in depth (median; main README); neither position is ground truth.
+- **The errors are relative errors** from 1,000 bootstrap replicas with the velocity model and damping held fixed.
+
+`python examples/pinnacles2026/check.py --write-catalog` writes the same file from your own run. `check.py` compares the
+committed file with the run (group `relocated_catalog`: events located; the largest dt.cc difference from the file,
+0 m for the reference run).
 
 ## Reading `check.py`
 

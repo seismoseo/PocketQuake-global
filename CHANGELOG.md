@@ -5,6 +5,11 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **Relocated catalogs to download.** `examples/pinnacles2026/pinnacles2026_relocated.csv` and
+  `examples/manhattanbeach2026/manhattanbeach2026_relocated.csv` hold the reference runs' locations, one row per
+  ComCat event: ComCat's solution, HYPOINVERSE's, and HypoDD's dt.ct and dt.cc relocations with bootstrap 95 %
+  half-widths. `check.py --write-catalog` writes the same file from a run, and the group `relocated_catalog`
+  compares the committed file with the run.
 - `examples/manhattanbeach2026/` now follows the sequence with `--augment`. The run on snapshot A (85 events) is
   extended to snapshot B (116 events, to 14.3 h): `examples/manhattanbeach2026.sh augment [apply]`, with
   `comcat_sequence_b.csv`. The reference values, figures and notebook are now those of the augmented run.

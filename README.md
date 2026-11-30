@@ -80,6 +80,9 @@ The 176 USGS ComCat events within 15 km of the Mw 4.98 mainshock of 20 November 
 Pinnacles, California. NCEDC picks, stations and waveforms; NCSN's own Bear Valley velocity setup (two
 models across the fault); pairs with an event of M ≥ 2 cross-correlated on the onset. Every input,
 and every file of the benchmark, is described in [`examples/pinnacles2026/`](examples/pinnacles2026/README.md).
+The relocated catalog of the reference run can be downloaded directly:
+[`examples/pinnacles2026/pinnacles2026_relocated.csv`](examples/pinnacles2026/pinnacles2026_relocated.csv) (ComCat,
+HYPOINVERSE, HypoDD dt.ct and dt.cc locations with bootstrap errors, one row per event).
 
 **Before you run it**, you need:
 - a GPU that PyTorch can use (the reference run: PyTorch 2.11 with CUDA 12.8 on an NVIDIA RTX PRO
@@ -193,7 +196,9 @@ routine velocity model (Hadley-Kanamori, Vp/Vs 1.73).
 
 It is not a benchmark. It shows what the package resolves when the network is one-sided, how a growing sequence is
 followed with `--augment`, and whether the aftershocks lie on one fault plane or two. Every input and file is
-described in [`examples/manhattanbeach2026/`](examples/manhattanbeach2026/README.md).
+described in [`examples/manhattanbeach2026/`](examples/manhattanbeach2026/README.md). Its relocated catalog (snapshot B) can be
+downloaded directly:
+[`examples/manhattanbeach2026/manhattanbeach2026_relocated.csv`](examples/manhattanbeach2026/manhattanbeach2026_relocated.csv).
 
 ```bash
 ./examples/manhattanbeach2026.sh                    # dry run: catalog, SCSN picks, the 89 stations, plan

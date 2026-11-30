@@ -58,8 +58,9 @@ The cluster name ends in `a` because the cluster was created for snapshot A; an 
 | `scsn_hk.csv` | SCSN's routine 1-D velocity model (Hadley-Kanamori; Hutton et al. 2010, Table 5): layer tops 0, 5.5, 16, 32 km; Vp 5.5, 6.3, 6.7, 7.8 km/s; used with Vp/Vs 1.73 and no station delays, as SCSN does |
 | `moment_tensors.csv` (+ `.request.json`) | the moment tensors posted in ComCat for the catalog's events: USGS Mww and Mwr, SCSN's TMTS (5 events) |
 | `manhattanbeach2026.ipynb` | the numbers and figures in one notebook (committed as executed on the reference run) |
+| `manhattanbeach2026_relocated.csv` | **the relocated catalog** of the reference run, one row per ComCat event: ready to download (below) |
 | `reference.json` | the reference values that `check.py` prints beside a run's own |
-| `check.py` | the numbers of a run: picks against SCSN's analyst picks, located events, depths against SCSN's catalog, mechanisms, the dip test across both USGS nodal planes, one plane or two, the sequence on the fault plane |
+| `check.py` | the numbers of a run (and `--write-catalog`, the relocated catalog): picks against SCSN's analyst picks, located events, depths against SCSN's catalog, mechanisms, the dip test across both USGS nodal planes, one plane or two, the sequence on the fault plane |
 | `geometry.py` | positions from the relocated hypocenter, plane coordinates, the dip test, moment tensors drawn in map view or in a vertical section |
 | `planes.py` | one fault plane or two: k-planes, the stability test, the null test, the planes' intersection line |
 | `figure.py` | the three figures |
@@ -211,6 +212,33 @@ SCSN had reviewed none of the 31 events added in snapshot B, so the pick compari
 - **SCSN's automatic first-motion solutions** are 13–58° from the moment tensors of the same events.
 - **The dip depends on the data.** With stations within 30 km only, HypoDD's aftershock cloud dips 26° toward the NE
   instead of 12°.
+
+## The relocated catalog: `manhattanbeach2026_relocated.csv`
+
+For a quick look without running anything: the reference run's locations, one row per ComCat event, with blanks where
+an event was not located.
+
+| columns | what they hold |
+|---|---|
+| `event`, `time`, `magnitude`, `magnitude_type` | the ComCat event id, origin time (UTC) and magnitude |
+| `comcat_latitude`, `comcat_longitude`, `comcat_depth_km` | the network's own location, as in ComCat |
+| `hypoinverse_*` | the absolute location from PocketQuake-global's picks: origin time, latitude, longitude, depth (km), RMS residual (s) |
+| `dtct_*` | the HypoDD relocation from catalog differential times: origin time, latitude, longitude, depth (km), and the bootstrap 95 % half-widths east, north and in depth (m) |
+| `dtcc_*` | the same for the relocation with waveform cross-correlation, the one the figures use |
+
+- **Snapshot B, 116 events, to 14.3 h after the mainshock:** 116 located by HYPOINVERSE, 112 relocated from catalog
+  differences (dt.ct) and 111 with cross-correlation (dt.cc). The median 95 % half-widths for dt.cc are 137 m east,
+  96 m north and 127 m in depth.
+- **Absolute depths are about 4.2 km deeper than SCSN's,** because S picks are weighted like P picks (see "What this
+  example shows about the package"). Relative positions are the strong part.
+- **The errors are relative errors** from 1,000 bootstrap replicas with the velocity model and damping held fixed. With
+  every station on the land side they are larger than for Pinnacles. PocketQuake's own maps hide events whose 95 %
+  error exceeds 100 m; this file lists every event with its errors, so a reader can choose a cutoff.
+- **For later aftershocks,** augment the run with a newer catalog and write the file again (`check.py --write-catalog`).
+
+`python examples/manhattanbeach2026/check.py --write-catalog` writes the same file from your own run. `check.py` compares the
+committed file with the run (group `relocated_catalog`: events located; the largest dt.cc difference from the file,
+0 m for the reference run).
 
 ## Reading `check.py`
 
