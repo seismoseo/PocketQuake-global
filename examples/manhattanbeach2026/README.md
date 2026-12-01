@@ -36,7 +36,9 @@ one notebook, through the same functions.
 **Needs:**
 - a GPU that PyTorch can use;
 - network access to SCEDC;
-- about 225 GB of disk, mostly the trace cache (210 GB), as for Pinnacles.
+- about 225 GB of disk after snapshot A, mostly the trace cache (210 GB), as for Pinnacles. The cache grows with every
+  augmentation: 316 GB after snapshot C in the reference run. Delete
+  `pipeline/runs/manhattanbeach2026a/wf_interp_cache/` when the run is final.
 
 **Run times of the reference run,** on a GPU shared with other jobs:
 - the first run took 4 h 3 min (2 workers);

@@ -28,6 +28,7 @@ test = ["pytest"]
 
 [project.urls]
 Homepage = "https://github.com/seismoseo/PocketQuake-global"
+Documentation = "https://pocketquake-global.readthedocs.io/"
 Changelog = "https://github.com/seismoseo/PocketQuake-global/blob/main/CHANGELOG.md"
 Issues = "https://github.com/seismoseo/PocketQuake-global/issues"
 
