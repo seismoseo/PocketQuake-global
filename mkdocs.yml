@@ -1,0 +1,80 @@
+site_name: PocketQuake-global
+site_description: From an earthquake catalog anywhere to relocated hypocenters, focal mechanisms and a summary notebook, with FDSN data.
+site_url: https://pocketquake-global.readthedocs.io/
+repo_url: https://github.com/seismoseo/PocketQuake-global
+repo_name: seismoseo/PocketQuake-global
+edit_uri: edit/main/docs/
+copyright: PocketQuake-global v0.3.3 &middot; Made by Min-Seong Seo / SGTL, SNU
+
+theme:
+  name: material
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-night, name: Switch to dark mode}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: teal
+      accent: teal
+      toggle: {icon: material/weather-sunny, name: Switch to light mode}
+  features:
+    - navigation.tabs
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.indexes
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - toc.follow
+  icon:
+    repo: fontawesome/brands/github
+
+markdown_extensions:
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - footnotes
+  - pymdownx.details
+  - pymdownx.superfences
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.tabbed: {alternate_style: true}
+  - toc: {permalink: true}
+  # Render Material icon shortcodes (`:material-…:`) as SVG icons instead of literal text.
+  - pymdownx.emoji:
+      emoji_index: !!python/name:material.extensions.emoji.twemoji
+      emoji_generator: !!python/name:material.extensions.emoji.to_svg
+
+nav:
+  - Home: index.md
+  - Getting started:
+      - Quickstart: quickstart.md
+      - Installation: install.md
+  - User guide:
+      - How it works: how-it-works.md
+      - Catalogs and data centres: data.md
+      - Velocity models: velocity-models.md
+      - Following a growing sequence: augment.md
+      - Outputs: outputs.md
+      - S on the transverse component: orientation.md
+      - Command reference: cli.md
+  - Examples:
+      - examples/index.md
+      - Pinnacles 2026 (benchmark): examples/pinnacles2026.md
+      - Manhattan Beach 2026: examples/manhattanbeach2026.md
+      - Redwood Valley 2026: examples/redwoodvalley2026.md
+      - San Ramon 2015 (validation): examples/sanramon2015.md
+  - Reference:
+      - Known limitations: limitations.md
+      - Troubleshooting: troubleshooting.md
+      - PocketQuake and PocketQuake-global: pocketquake.md
+      - References: references.md
+
+validation:
+  omitted_files: warn
+  absolute_links: warn
+  unrecognized_links: warn
+  anchors: warn

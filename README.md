@@ -7,6 +7,9 @@ fault). Left: the 42 stations, by the model HYPOINVERSE uses for them, following
 Pacific side, Diablo east of the fault. Middle and right: NCSN's catalog (open grey) and
 PocketQuake-global's cross-correlation relocation (blue).*
 
+**Documentation: [pocketquake-global.readthedocs.io](https://pocketquake-global.readthedocs.io/)** (installation, how it
+works, every option, and the three Californian examples).
+
 From an earthquake catalog anywhere to relocated hypocenters, focal mechanisms and a summary
 notebook. It runs the same chain as [PocketQuake](https://github.com/seismoseo/PocketQuake)
 (PhaseNet+ picking → HYPOINVERSE → HypoDD with catalog and cross-correlation data → SKHASH →

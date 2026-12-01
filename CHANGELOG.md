@@ -5,6 +5,12 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **Documentation site** for Read the Docs (MkDocs Material, as PocketQuake's): `mkdocs.yml`, `.readthedocs.yaml`,
+  `requirements-docs.txt` and `docs/*.md`. It explains the package for readers who do not know PocketQuake: quickstart,
+  installation, how a run works, catalogs and data centres, velocity models, `--augment`, outputs, S on T, every option,
+  known limitations and troubleshooting; and the Pinnacles, Manhattan Beach and Redwood Valley examples (plus the San
+  Ramon validation) with their figures, results and downloadable relocated catalogs. Build locally with
+  `pip install -r requirements-docs.txt && mkdocs serve`.
 - `examples/manhattanbeach2026/` follows the sequence to snapshot C (ComCat, 1 Dec 2026: 164 events to 2.0 days
   after the mainshock; 165 in the run, which keeps an event ComCat deleted later). `./examples/manhattanbeach2026.sh
   augment c [apply]` adds it after snapshot B. The reference values, the relocated catalog, the three figures, the
