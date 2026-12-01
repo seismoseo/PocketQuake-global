@@ -21,7 +21,7 @@ From the repository root, with the environment and tools of the main README's In
 ./examples/redwoodvalley2026.sh                 # dry run: catalog, NCSN picks, the 28 stations, the plan
 CORES=2 ./examples/redwoodvalley2026.sh apply   # download and the whole chain
 python examples/redwoodvalley2026/check.py      # this run's numbers beside the reference values
-python examples/redwoodvalley2026/figure.py     # the two figures, into work/redwoodvalley2026/
+python examples/redwoodvalley2026/figure.py     # the four figures, into work/redwoodvalley2026/
 ```
 
 Or open [`redwoodvalley2026.ipynb`](redwoodvalley2026.ipynb) from this folder: the same numbers and figures in one
@@ -66,7 +66,7 @@ SKHASH does not use magnitudes for the mechanisms. The fix belongs in the pipeli
 | `reference.json` | the reference values that `check.py` prints beside a run's own |
 | `check.py` | the numbers of a run (and `--write-catalog`, the relocated catalog): picks against NCSN's analyst picks, located events, locations against NCSN's catalog and LDEO's relocations, mechanisms, which of the mainshock's planes the aftershocks follow, the sequence on that plane, where the planes reach the surface |
 | `geometry.py` | positions from the relocated hypocenter (events matched by HypoDD's event id), plane coordinates, faulting style, Kagan angles, the Maacama traces in a section, moment tensors drawn in map view or in a vertical section |
-| `figure.py` | the two figures: map and section across strike with the mechanisms; the sequence on the fault plane |
+| `figure.py` | the four figures: stations and every relocated event; against LDEO's real-time DD catalog; map and section across strike with the mechanisms and the mainshock's solutions; the sequence on the fault plane |
 
 Each `.request.json` records where its file came from (URL or query), when it was retrieved, and its SHA-256.
 
@@ -77,8 +77,11 @@ Each `.request.json` records where its file came from (URL or query), when it wa
 - **Locations.**
   - HYPOINVERSE located 380 events (median RMS 0.12 s); HypoDD dt.ct relocated 335 and dt.cc 359.
   - The dt.cc bootstrap's 95 % half-widths are 15, 19 and 40 m (median; east, north, depth).
-  - Against LDEO's real-time double-difference catalog the relocation agrees within 129 m horizontally and 271 m
-    vertically, event by event with the centroids removed.
+  - LDEO's real-time double-difference catalog (DDRT) holds every event; it relocated 379 of the 381 by DD. On the
+    357 events in both relocations, ours and LDEO's differ by a median 127 m horizontally and 270 m vertically, event
+    by event after removing each cloud's centroid (offset about 0.1 km). Both are about equally sharp: across USGS
+    Mwb's plane the first-30-day aftershocks spread 327 m in ours and 315 m in LDEO's, against 440 m in NCSN's
+    catalog. NCSN's mainshock lies about 2 km below its own aftershock band; LDEO's and ours lie on it.
 - **The mainshock's mechanism.** SKHASH gives 358/88/−179, quality C from 15 polarities, which is 31.6° (Kagan) from
   USGS Mww. All 15 polarities fit USGS Mww, Mwr, Mwb and NCSN's first-motion solution alike, so the first motions
   alone do not resolve the mechanism.
@@ -88,8 +91,10 @@ Each `.request.json` records where its file came from (URL or query), when it wa
   - NCSN computed automatic first-motion mechanisms for 29 of these 82. Ours differ from NCSN's by a median 30.2°
     (Kagan).
 - **The fault plane.**
-  - The aftershocks dip north-east, not vertically like USGS Mww's NNW plane (331/86). Free plane fits give 334/34
-    (this run) and 340/46 (LDEO's catalog).
+  - The aftershocks dip north-east, not vertically like USGS Mww's NNW plane (331/86). Free plane fits on the same
+    222 first-30-day aftershocks give 334/34 (this run), 339/37 (LDEO's) and 343/41 (NCSN's). A single plane fits
+    this cloud poorly: LDEO's fitted dip moves between 37° and 46° with the events used (46° on the 234 it places
+    within 10 km of NCSN's epicenter).
   - Of the three USGS solutions' NNW planes, Mwb's (326/53) has the most aftershocks within 0.5 km of it: 132,
     against 122 for Mwr and 77 for Mww.
   - In the section across strike, the aftershocks through the hypocenter line up along Mwb's plane from about 5 to
@@ -105,15 +110,30 @@ Each `.request.json` records where its file came from (URL or query), when it wa
     ring), so no aftershock-free patch outlines the rupture. The first day's aftershocks span 4.1 by 4.7 km
     (5–95 %), about the diameter of a 10 MPa crack with the mainshock's moment.
 
+![Stations, and every event in NCSN's catalog and in this relocation](../../docs/images/redwoodvalley2026_overview.png)
+
+**`redwoodvalley2026_overview.png`.** (a) The 28 stations. (b) Every event in NCSN's catalog (open gray) and in this
+relocation (blue); symbol size grows with magnitude. (c, d) True-scale sections through the relocated hypocenter,
+along USGS Mwb's strike (B–B′) and across it (A–A′), with every event.
+
+![The same events in NCSN's catalog, LDEO's real-time DD and this relocation](../../docs/images/redwoodvalley2026_ldeo_ddrt.png)
+
+**`redwoodvalley2026_ldeo_ddrt.png`.** The 357 events in both LDEO's real-time DD and this relocation. (a–c) Map of
+each catalog, in km from our relocated hypocenter. (d–f) Sections across USGS Mwb's strike (events within 5 km along
+strike) with Mwb's plane through each catalog's own mainshock. (g, h) Ours (blue) and LDEO's (green) after removing
+the median offset; gray lines tie each event's two positions.
+
 ![Map and the section across strike, with the mechanisms](../../docs/images/redwoodvalley2026_map_section.png)
 
 **`redwoodvalley2026_map_section.png`.** (a) Map. Blue dots lie within 0.5 km of USGS Mwb's plane through the
 relocated hypocenter, gray ones farther. Vermilion lines: that plane where it would reach the surface (solid) and at
 5 and 10 km depth (dashed). Black lines: where USGS Mwr's and Mww's planes would reach the surface. Thick vermilion
 traces: the Maacama fault zone (USGS Quaternary faults). Beachballs: the reliable mechanisms (lower hemisphere),
-coloured by class; the large dark one is USGS Mww. (b) The true-scale section A–A′ across the strike, with the events
-within 3 km along strike, the mainshock's planes through the hypocenter, and the mechanisms seen from the side (the
-hemisphere behind the section).
+coloured by class (against USGS Mww, the reference solution); the large vermilion one is USGS Mwb, whose plane is the
+guideline. (b) The true-scale section A–A′ across the strike, with the events within 3 km along strike, the
+mainshock's planes through the hypocenter, and the mechanisms seen from the side (the hemisphere behind the section).
+(c) The mainshock's four solutions in map view and seen from the side as in (b): only the moderately dipping planes
+(Mwr, Mwb, NCSN) run along the aftershock band.
 
 ![The sequence on USGS Mwb's plane, seen face-on from the hanging wall](../../docs/images/redwoodvalley2026_fault_plane.png)
 

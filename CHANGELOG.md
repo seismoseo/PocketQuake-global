@@ -22,6 +22,12 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
   Added inputs: NCSN's automatic mechanisms, LDEO's real-time relocations and the USGS Quaternary fault traces, each
   with its `.request.json`. Relocations are matched to the catalog by HypoDD's event id, not by origin time.
+- `examples/redwoodvalley2026/`: the notebook now opens with every relocated event against NCSN's catalog
+  (`redwoodvalley2026_overview.png`) and with LDEO's real-time DD catalog beside NCSN's and ours on the same events
+  (`redwoodvalley2026_ldeo_ddrt.png`; `check.py` group `catalogs`). The map and section draw the mainshock as USGS
+  Mwb, whose plane is the guideline, with all four of its solutions in map view and seen from the side. The LDEO
+  comparison now leaves out the two events LDEO did not relocate (METH = HINV), as the Pinnacles comparison does:
+  357 events, 127 m / 270 m (was 359, 129 m / 271 m).
 - **Relocated catalogs to download.** `examples/pinnacles2026/pinnacles2026_relocated.csv` and
   `examples/manhattanbeach2026/manhattanbeach2026_relocated.csv` hold the reference runs' locations, one row per
   ComCat event: ComCat's solution, HYPOINVERSE's, and HypoDD's dt.ct and dt.cc relocations with bootstrap 95 %
