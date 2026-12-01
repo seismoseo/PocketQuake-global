@@ -14,6 +14,16 @@ relocation.
 east of the fault. Middle and right: NCSN's catalog (open gray) and PocketQuake-global's cross-correlation relocation
 (blue), in map view and along the fault.*
 
+## In 3-D
+
+<iframe src="../../interactive/pinnacles2026_3d.html" width="100%" height="680" style="border: 1px solid #ddd; border-radius: 4px;"
+        title="pinnacles2026: interactive 3-D view of the relocated sequence" loading="lazy"></iframe>
+
+*Interactive: the relocated sequence along the San Andreas fault, with the USGS Mww plane and the mapped fault trace at the surface. Seen nearly along the fault, the events form a thin, near-vertical band. Drag to rotate, scroll to zoom, double-click to reset. Hover over an event for its time,
+magnitude and 95 % errors. Click a legend entry to hide or show it: **ComCat (the network's locations)** is hidden at
+first; show it to compare the network's catalog with the relocation. True scale; depth below sea level; km from
+ComCat's mainshock epicenter. [Open it full screen](../interactive/pinnacles2026_3d.html).*
+
 ## Settings
 
 | | |

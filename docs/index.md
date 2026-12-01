@@ -63,6 +63,9 @@ PocketQuake-global's cross-correlation relocation (blue). The relocated events f
 
 </div>
 
+Each example page has an interactive 3-D view of the relocated sequence: rotate it, zoom in, and compare it with the
+network's own catalog.
+
 [All examples, side by side](examples/index.md){ .md-button }
 
 ## Get started
