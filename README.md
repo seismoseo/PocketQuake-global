@@ -190,20 +190,21 @@ relocated line lies 0.58 km farther south-west with the same shape (to 7 m).
 
 The USGS ComCat events within 10 km of the Mw 5.01 mainshock of 28 November 2026 (ci41581136), offshore Los Angeles.
 The run is made on the catalog 5.6 h after the mainshock (85 events), then extended with `--augment` to the
-catalog 14.3 h after it (116 events). The mainshock is a thrust under the sea, so both of its nodal planes dip and
+catalog 14.3 h after it (116 events) and to the catalog 2.0 days after it (165 events). The mainshock is a thrust under the sea, so both of its nodal planes dip and
 every station lies on the land side. Picks, stations and waveforms come from SCEDC, and the locations use SCSN's
 routine velocity model (Hadley-Kanamori, Vp/Vs 1.73).
 
 It is not a benchmark. It shows what the package resolves when the network is one-sided, how a growing sequence is
 followed with `--augment`, and whether the aftershocks lie on one fault plane or two. Every input and file is
-described in [`examples/manhattanbeach2026/`](examples/manhattanbeach2026/README.md). Its relocated catalog (snapshot B) can be
+described in [`examples/manhattanbeach2026/`](examples/manhattanbeach2026/README.md). Its relocated catalog (snapshot C) can be
 downloaded directly:
 [`examples/manhattanbeach2026/manhattanbeach2026_relocated.csv`](examples/manhattanbeach2026/manhattanbeach2026_relocated.csv).
 
 ```bash
 ./examples/manhattanbeach2026.sh                    # dry run: catalog, SCSN picks, the 89 stations, plan
 CORES=2 ./examples/manhattanbeach2026.sh apply      # the whole chain on the first catalog (about 4 h)
-CORES=2 ./examples/manhattanbeach2026.sh augment apply   # add the events of the later catalog (--augment)
+CORES=2 ./examples/manhattanbeach2026.sh augment apply     # add the events of the later catalog (--augment)
+CORES=6 ./examples/manhattanbeach2026.sh augment c apply   # and those of the catalog after it
 python examples/manhattanbeach2026/check.py         # the numbers below, beside the reference values
 python examples/manhattanbeach2026/figure.py        # the figures (matplotlib)
 ```
@@ -215,21 +216,22 @@ section looking WNW along the strike of the NE-dipping USGS Mww nodal plane. The
 through the hypocenter, and the beachballs are drawn as seen in the section, so their nodal lines run parallel
 to it.*
 
-| | reference run (116 events) |
+| | reference run (165 events, to 2.0 days) |
 |---|---|
 | stations | 89 within 60 km (CI 60, CE 21, NP 8); azimuthal gap about 125° |
-| P picks within 0.1 s of SCSN's analysts | 80.8 % (onsets SCSN labels impulsive: 97.4 %; emergent: 67.0 %) |
-| relocated by HypoDD with cross-correlation | 111 of 116 |
-| depths against SCSN's catalog | 4.2 km deeper (S picks weighted like P; see the example's README) |
+| P picks within 0.1 s of SCSN's analysts | 83.4 % (onsets SCSN labels impulsive: 98.2 %; emergent: 72.7 %) |
+| relocated by HypoDD with cross-correlation | 159 of 165 |
+| depths against SCSN's catalog | 4.1 km deeper (S picks weighted like P; see the example's README) |
 | focal mechanisms (SKHASH) | none of quality A or B: first motions from one side do not resolve them; use the moment tensors |
-| which USGS Mww nodal plane | across plane 2 (303/43) the aftershocks deepen toward the NE (12.1°, 95 %: 5.1–18.1°); across plane 1 (106/48) they do not deepen toward the SSW |
-| one fault plane or two | two crossing planes, 100/22 and 319/30, each near a different nodal plane but gentler; 500 single-plane clouds never split as well; the mainshock lies on the NE-dipping one |
+| a burst away from the aftershocks | 7 events on 30 Nov, 40–43 h after the mainshock, 6.2 km from the hypocenter (about 5 km ENE, near the coast); the main cloud ends at 4.1 km |
+| which USGS Mww nodal plane | the aftershocks lie close to plane 2 (303/43; median 0.26 km, against 0.83 km from plane 1); on the 14-hour catalog they deepened toward the NE (12°), on the 2-day one the burst flattens the line |
+| one fault plane or two | on the 14-hour catalog, two crossing planes (100/22 and 319/30) near the two nodal planes; with two days of aftershocks the split is no longer conjugate (94/18 and 308/18), and without the burst the main cloud does not split |
 
 ![The two-plane split of the aftershocks: the planes edge-on along their intersection line](docs/images/manhattanbeach2026_planes.png)
 
 *Panel b looks along the line where the two planes meet, so both are edge-on: each group of aftershocks lines up
-along its own plane, and the planes cross in an X. A single fault that bends could also split this way; the
-example's README gives the test and its limits.*
+along its own plane, and the planes cross in an X. On the 2-day catalog this split holds only with the burst; the
+example's README gives the test, its result on each catalog, and its limits.*
 
 ## Use
 
@@ -375,7 +377,7 @@ catalog's centroid, horizontal / vertical.
 - **Absolute depth.** CON without station corrections puts the HYPOINVERSE locations about 2.6 km
   deeper than LDEO (rtDD showed the same with CON). The double-difference relocation brings the
   centroid to within 0.35 km of LDEO's depth. In the Manhattan Beach example (SCSN's model, S picks weighted
-  like P picks) the locations are 4.2 km deeper than SCSN's catalog. Compare relative positions.
+  like P picks) the locations are 4.1 km deeper than SCSN's catalog. Compare relative positions.
 - **Stations on one side.** For an event offshore or at the edge of a network, SKHASH rates every mechanism D
   (azimuthal gap > 90°), and the first motions do not constrain the mechanism: in the Manhattan Beach example
   the mainshock's solution is 84° from the USGS moment tensor. Use moment tensors there.

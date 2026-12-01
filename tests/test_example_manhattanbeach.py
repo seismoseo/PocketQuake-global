@@ -14,13 +14,17 @@ _spec.loader.exec_module(G)
 
 
 def test_frozen_inputs_match_their_request_records():
-    for name in ("comcat_sequence", "comcat_sequence_b", "moment_tensors"):
+    for name in ("comcat_sequence", "comcat_sequence_b", "comcat_sequence_c", "moment_tensors"):
         req = json.load(open(EX / f"{name}.request.json"))
         assert hashlib.sha256((EX / f"{name}.csv").read_bytes()).hexdigest() == req["sha256"], name
     cat = pd.read_csv(EX / "comcat_sequence.csv")
     assert len(cat) == 85 and (cat.id == G.MAINSHOCK).sum() == 1
     b = pd.read_csv(EX / "comcat_sequence_b.csv")
     assert len(b) == 116 and set(cat.id) <= set(b.id)                      # snapshot B holds A (augmentation is additive)
+    c = pd.read_csv(EX / "comcat_sequence_c.csv")
+    assert len(c) == 164 and set(b.id) - set(c.id) == {"ci41582360"}       # ComCat deleted one event of B; the run keeps it
+    m = pd.read_csv(EX / "moment_tensors.csv")
+    assert len(m) == 11 and m.event.nunique() == 6 and set(m.event) <= set(c.id)
 
 
 def test_plane_coordinates_round_trip_and_hanging_wall_sign():
@@ -81,6 +85,8 @@ def test_plane_test_finds_two_crossing_planes_and_not_one():
     r = PL.plane_test(two, np.random.default_rng(1), nboot=20)[0]
     assert r["verdict"] == "conjugate planes" and r["rms_ratio"] < 0.5
     assert np.allclose(sorted(p["dip"] for p in r["two_planes"]), [43.21, 48.07], atol=3)   # 50 m of scatter
+    a = r["two_planes"][0]["angle_to"]                                     # plane A: the one nearer USGS Mww plane 1
+    assert a["plane 1 (106/48)"] < a["plane 2 (303/43)"]
     one = _cloud(rng, [((303, 43), (0, 0, 0))], n=120, noise=0.25)
     assert PL.plane_test(one, np.random.default_rng(1), nboot=20)[0]["verdict"] == "one plane (or an unresolved volume)"
 
@@ -90,3 +96,4 @@ def test_intersection_line_of_two_planes():
     L, x0 = PL.intersection((None, None, [fit(106.2, 48.07), fit(303.29, 43.21)]))
     tr, pl = PL.trend_plunge(L)
     assert np.allclose(x0, 0, atol=1e-9) and pl < 15 and (abs(tr - 117) < 15 or abs(tr - 297) < 15)
+    assert L[0] >= 0                                                       # views look along the line toward the east

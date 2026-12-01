@@ -40,7 +40,7 @@ from matplotlib.patches import Circle                  # noqa: E402
 
 SEC = G.USGS_MWW_2[0] + 90                     # the section looks along the strike of plane 2: x toward 33.3 deg
 CMAP = ListedColormap(plt.get_cmap("viridis")(np.linspace(0.0, 0.88, 256)))
-TNORM = LogNorm(1, 400)
+TNORM = LogNorm(1, 3000)                       # minutes; snapshot C reaches 2.0 days (2,900 min)
 FORE, MAIN = "#E69F00", "#D55E00"
 PCOL = {"plane 2": "#009E73", "plane 1": "#CC79A7", "fitted": "0.15"}
 PLS = {"plane 2": "-", "plane 1": (0, (5, 2.5)), "fitted": (0, (1, 1.6))}
@@ -98,8 +98,18 @@ def events(ax, x, y, d, filled=None, err=None, small=False, mainshock=True, fore
 def colorbar(fig, axs, **kw):
     cb = fig.colorbar(plt.cm.ScalarMappable(norm=TNORM, cmap=CMAP), ax=axs, **kw)
     cb.set_label("Aftershocks: minutes after the mainshock")
-    cb.set_ticks([1, 3, 10, 30, 100, 300])
-    cb.set_ticklabels(["1", "3", "10", "30", "100", "300"])
+    cb.set_ticks([1, 3, 10, 30, 100, 300, 1000, 3000])
+    cb.set_ticklabels(["1", "3", "10", "30", "100", "300", "1000", "3000"])
+
+
+def offframe(ax, x, y):
+    """Note how many points lie outside the axes' limits (frames sized for the main cloud; snapshot C's remote burst)."""
+    x, y = np.asarray(x, float), np.asarray(y, float)
+    (x0, x1), (y0, y1) = sorted(ax.get_xlim()), sorted(ax.get_ylim())
+    n = int(((x < x0) | (x > x1) | (y < y0) | (y > y1)).sum())
+    if n:
+        ax.text(0.98, 0.02, f"{n} event{'s' if n > 1 else ''} beyond the frame", transform=ax.transAxes, ha="right", va="bottom",
+                fontsize=6.3, color="0.3", zorder=60)
 
 
 def depth_ticks(ax):
@@ -185,7 +195,7 @@ def overview(pos, mts, coast=None):
     ax.text(L * np.sin(a) + 0.12, L * np.cos(a) + 0.12, "A′", ha="left", va="bottom", fontsize=8.5, fontweight="bold")
     events(ax, d.east, d.north, d)
     place = {"ci41581136": (3.3, 1.5), "ci41581512": (-0.1, 3.2), "ci41581824": (-2.6, 3.2), "ci41581864": (-3.7, -2.2),
-             "ci41582168": (3.2, -1.9)}
+             "ci41582168": (3.2, -1.9), "ci41581448": (0.9, -3.0)}
     for r in mts.itertuples():
         bx, by = place.get(r.event, (r.east + 1.5, r.north + 1.5))
         w = 1.35 if r.event == G.MAINSHOCK else 0.95
@@ -221,7 +231,7 @@ def overview(pos, mts, coast=None):
     e_h = np.hypot(d.ex95.values * np.sin(a), d.ey95.values * np.cos(a)) / 1000
     events(ax, sx, -d.down.values, d, err=(e_h, d.ez95.values / 1000))
     splace = {"ci41581136": (1.75, 2.35), "ci41581512": (-0.2, 2.4), "ci41581824": (-1.55, 2.4), "ci41581864": (-2.9, 2.4),
-              "ci41582168": (2.4, -0.8)}
+              "ci41582168": (2.4, -0.8), "ci41581448": (-1.35, -1.45)}
     for r in mts.itertuples():
         bx, by = splace.get(r.event, (r.east, 2.4))
         w = 1.05 if r.event == G.MAINSHOCK else 0.78
@@ -235,6 +245,7 @@ def overview(pos, mts, coast=None):
     ax.set_xlim(*xr)
     ax.set_ylim(*yr)
     ax.set_aspect("equal")
+    offframe(ax, sx, -d.down.values)
     depth_ticks(ax)
     ax.set_xlabel("Distance toward 33° from the hypocenter (km)")
     ax.set_ylabel("Depth below the hypocenter (km)")
@@ -270,7 +281,8 @@ def plane_view(pos):
     ax = fig.add_subplot(gs[0, :4])
     axe = fig.add_subplot(gs[0, 4], sharey=ax)
     _face(ax, d, sdr)
-    xr, yr = (min(-2.3, d.plane2_along.min() - 0.4), max(2.3, d.plane2_along.max() + 0.4)), (-1.6, 2.6)
+    xr = (min(-2.3, d.plane2_along.min() - 0.4), max(2.3, d.plane2_along.max() + 0.4))
+    yr = (min(-1.6, d.plane2_updip.min() - 0.3), max(2.6, d.plane2_updip.max() + 0.3))
     ax.set_xlim(*xr)
     ax.set_ylim(*yr)
     ax.axhline(0, color="0.8", lw=0.5, zorder=0)
@@ -283,7 +295,8 @@ def plane_view(pos):
     ax.text(0.35, yr[0] + 0.05, "Mw 5.01 crack at 3 MPa\n(centered on the hypocenter)", fontsize=6.5, color=MAIN, ha="center",
             va="bottom", zorder=9)
     lam = np.radians(sdr[2])
-    ax.text(1.1 * np.cos(lam) - 0.08, 1.1 * np.sin(lam), f"hanging-wall slip\n(rake {sdr[2]:.0f}°)", fontsize=6.5, ha="right", va="center", zorder=9)
+    ax.text(1.1 * np.cos(lam) - 0.08, 1.1 * np.sin(lam) + 0.38, f"hanging-wall slip\n(rake {sdr[2]:.0f}°)", fontsize=6.5, ha="right",
+            va="center", zorder=9)                     # above the arrow's tip, clear of the M >= 3.9 labels
     for r in d[(d.magnitude >= 3.9) & ~d.ms].itertuples():
         ax.text(r.plane2_along, r.plane2_updip + r.crack_radius_km + 0.03, f"M {r.magnitude:.2f}", fontsize=6.5, ha="center",
                 va="bottom", color="0.2", zorder=9)
@@ -295,6 +308,9 @@ def plane_view(pos):
     axe.axvline(0, color=PCOL["plane 2"], lw=1.6, zorder=3)
     axe.axvspan(-OFF_MAX, OFF_MAX, color=PCOL["plane 2"], alpha=0.08, lw=0, zorder=0)
     axe.set_xlim(-1.6, 1.6)
+    n_out = int((np.abs(off) > 1.6).sum())
+    if n_out:
+        axe.text(0.5, 0.01, f"{n_out} beyond ±1.6 km", transform=axe.transAxes, ha="center", va="bottom", fontsize=6.3, color="0.3")
     axe.set_xlabel("Off the plane (km)\n← footwall   hanging wall →", fontsize=7.5)
     axe.tick_params(labelleft=False)
     axe.set_title("Edge-on", fontsize=8.5, loc="right")
@@ -311,8 +327,8 @@ def plane_view(pos):
         if len(prev):
             a_.scatter(prev.plane2_along, prev.plane2_updip, s=5, color="0.78", lw=0, zorder=1)
         _face(a_, pd.concat([w, d[d.ms]]), sdr, small=True, rake_arrow=False)
-        a_.set_xlim(-2.6, 3.0)
-        a_.set_ylim(-1.4, 2.4)
+        a_.set_xlim(min(-2.6, xr[0]), max(3.0, xr[1]))
+        a_.set_ylim(min(-1.4, yr[0]), max(2.4, yr[1]))
         a_.set_title(f"{nm} ({len(w)})", fontsize=8, loc="right")
         a_.axhline(0, color="0.85", lw=0.4, zorder=0)
         a_.axvline(0, color="0.85", lw=0.4, zorder=0)
@@ -329,9 +345,9 @@ def plane_view(pos):
         a_.scatter(bigs.minutes, bigs[col], s=sz(bigs.magnitude) * 0.55 + 30, facecolor="none", edgecolor="k", lw=0.9, zorder=6)
         a_.axhline(0, color="0.6", lw=0.6, zorder=0)
         a_.set_xscale("log")
-        a_.set_xlim(1, 400)
-        a_.set_xticks([1, 3, 10, 30, 100, 300])
-        a_.set_xticklabels(["1", "3", "10", "30", "100", "300"])
+        a_.set_xlim(1, max(400.0, float(aft.minutes.max()) * 1.3))
+        a_.set_xticks([1, 10, 100, 1000])
+        a_.set_xticklabels(["1", "10", "100", "1000"])
         a_.set_xlabel("Minutes after the mainshock")
         a_.set_ylabel(yl, fontsize=8)
         for edge in (10, 60, 180):
@@ -390,6 +406,7 @@ def planes_view(pos, analysis=None):
     a0.set_xlim(-3.6, 2.0)
     a0.set_ylim(-2.4, 2.6)
     a0.set_aspect("equal")
+    offframe(a0, X[:, 0], X[:, 1])
     a0.set_xlabel("East (km)")
     a0.set_ylabel("North (km)")
     # (b) looking along the intersection line: both planes edge-on
@@ -408,6 +425,7 @@ def planes_view(pos, analysis=None):
     a1.set_xlim(-2.6, 2.6)
     a1.set_ylim(-1.6, 2.0)
     a1.set_aspect("equal")
+    offframe(a1, Pe @ right, Pe @ up)
     tr, pl = PL.trend_plunge(L)
     a1.set_title(f"Both planes edge-on\nlooking along the intersection line ({tr:.0f}°, plunge {pl:.0f}°)", fontsize=8)
     a1.set_xlabel(f"Screen right (km), toward ~{np.degrees(np.arctan2(right[0], right[1])) % 360:.0f}°")
@@ -421,6 +439,7 @@ def planes_view(pos, analysis=None):
     a2.axhline(0, color=PCOLS[1], lw=1.0)
     a2.set_xlim(-1.3, 1.3)
     a2.set_ylim(-1.3, 1.3)
+    offframe(a2, aft.dist_to_A_km, aft.dist_to_B_km)
     a2.set_aspect("equal")
     a2.set_xlabel("Distance to plane A (km)")
     a2.set_ylabel("Distance to plane B (km)")
