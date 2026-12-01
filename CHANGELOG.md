@@ -5,6 +5,14 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **NCSN regions with a single model.** `--velmodel ncsn:<code>` now also reads an NCSN model without an alternate
+  across a fault (e.g. `ncsn:maa`, the Maacama fault region): HYPOINVERSE in single-model mode with the model's
+  gradient file, station delays and P-to-S relation (`CRT 1`, `DEL 1`, `PSM 1`, intercept included); HypoDD and SKHASH
+  as for `ncsn:gab`. Models with an alternate go through the unchanged two-model code (the Pinnacles benchmark's
+  test passes as before). New offline test.
+- `examples/redwoodvalley2026/`: the 2026 Redwood Valley sequence (381 events, Mw 5.59, NCSN's single Maacama model),
+  with its relocated catalog and reference values. Known issue noted there: a ComCat event without a magnitude stops
+  SKHASH (the fix belongs in the pipeline).
 - **Relocated catalogs to download.** `examples/pinnacles2026/pinnacles2026_relocated.csv` and
   `examples/manhattanbeach2026/manhattanbeach2026_relocated.csv` hold the reference runs' locations, one row per
   ComCat event: ComCat's solution, HYPOINVERSE's, and HypoDD's dt.ct and dt.cc relocations with bootstrap 95 %

@@ -1,0 +1,5 @@
+event,product,source,magnitude_type,magnitude,scalar_moment_Nm,depth_km,np1_strike,np1_dip,np1_rake,np2_strike,np2_dip,np2_rake
+nc75382936,moment-tensor,us,Mww,5.5,2.41E+17,11.5,239.46,73.71,-4.36,330.69,85.82,-163.66
+nc75382936,moment-tensor,us,Mwb,5.6,2.77E+17,11,57.07,88.33,37.23,325.8,52.78,177.9
+nc75382936,moment-tensor,us,Mwr,5.6,3.46E+17,13,330.98,60.88,-174.04,238.07,84.79,-29.25
+nc75382936,focal-mechanism,nc,,,,,60.0,80.0,50.0,318.0,41.0,164.0

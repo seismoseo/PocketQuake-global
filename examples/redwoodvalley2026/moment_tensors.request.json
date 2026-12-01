@@ -1,0 +1,7 @@
+{
+ "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid=nc75382936",
+ "retrieved_utc": "2026-11-30T08:28:51Z",
+ "note": "the mainshock's moment-tensor and focal-mechanism products with nodal planes, from the USGS event record",
+ "record_sha256": "ddcf96a03e8c78a43ac3011430825d63d18e920c12682c4c54ea9b199f44aa02",
+ "sha256": "b627b889fd27a88f34068e7aba69562f17c5db394686a8a1c5577f6a25e172c2"
+}
