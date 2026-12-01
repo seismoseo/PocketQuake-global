@@ -216,6 +216,20 @@ def ned_to_use(M):
     return [M[2, 2], M[0, 0], M[1, 1], M[0, 2], -M[1, 2], -M[0, 1]]
 
 
+def nodal_plane_near(sdr, strike_ref):
+    """The nodal plane (strike, dip; right-hand rule) of a double couple whose strike is closer to strike_ref,
+    modulo 180 deg."""
+    s, d, r = np.radians(sdr)
+    n = np.array([-np.sin(d) * np.sin(s), np.sin(d) * np.cos(s), -np.cos(d)])          # (north, east, down)
+    u = np.array([np.cos(r) * np.cos(s) + np.cos(d) * np.sin(r) * np.sin(s),
+                  np.cos(r) * np.sin(s) - np.cos(d) * np.sin(r) * np.cos(s), -np.sin(d) * np.sin(r)])
+    out = []
+    for v in (n, u):
+        v = v if v[2] < 0 else -v                                  # upward normal: points to the dip direction
+        out.append(((float(np.degrees(np.arctan2(v[1], v[0]))) - 90) % 360, float(np.degrees(np.arccos(-v[2])))))
+    return min(out, key=lambda p: abs((p[0] - strike_ref + 90) % 180 - 90))
+
+
 def section_view(sdr, right_az):
     """Beachball ([mrr, ...]) for a vertical section whose screen-right points to azimuth right_az and screen-up is up:
     the hemisphere behind the screen as the viewer sees it."""
