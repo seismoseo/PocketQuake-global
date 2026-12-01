@@ -95,6 +95,9 @@ Each `.request.json` records where its file came from (URL or query), when it wa
   - In the section across strike, the aftershocks through the hypocenter line up along Mwb's plane from about 5 to
     9 km depth. Three groups lie off it: one 4–7 km to the south-west at about 6.5 km depth, a few shallow events
     above the hypocenter, and the 6 normal and reverse mechanisms, all on the footwall side.
+  - The mechanisms on that band are steeper than the band: their NNW nodal planes dip a median 77° (quartiles
+    62–82°), nearer USGS Mww's 86° than the band's 53°. The band may be a zone of steep strike-slip fractures stepping
+    down to the north-east, or the first-motion dips may be poorly resolved; the mechanisms alone do not decide.
   - Projected up-dip without bending, Mwb's plane reaches the surface 5.1 km south-west of the hypocenter, about
     2 km short of the mapped Maacama fault traces (7.1–7.3 km). A plane dipping about 43° would reach them. The
     sequence is consistent with the Maacama fault zone dipping north-east beneath its creeping trace.
