@@ -1,14 +1,13 @@
 # PocketQuake-global
 
+[![Docs](https://readthedocs.org/projects/pocketquake-global/badge/?version=latest)](https://pocketquake-global.readthedocs.io/)
+
 ![The November 2026 Pinnacles sequence: the stations by velocity model, and NCSN's catalog against PocketQuake-global's relocation, in map view and along the fault](docs/images/pinnacles2026.png)
 
 *The benchmark: the November 2026 Pinnacles sequence (Mw 4.98, creeping section of the San Andreas
 fault). Left: the 42 stations, by the model HYPOINVERSE uses for them, following NCSN: Gabilan for the
 Pacific side, Diablo east of the fault. Middle and right: NCSN's catalog (open grey) and
 PocketQuake-global's cross-correlation relocation (blue).*
-
-**Documentation: [pocketquake-global.readthedocs.io](https://pocketquake-global.readthedocs.io/)** (installation, how it
-works, every option, and the three Californian examples).
 
 From an earthquake catalog anywhere to relocated hypocenters, focal mechanisms and a summary
 notebook. It runs the same chain as [PocketQuake](https://github.com/seismoseo/PocketQuake)
