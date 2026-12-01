@@ -73,13 +73,19 @@ def _velocity_model_arg(name, counts, vpvs, layers_csv=None):
 
 def _ncsn_velocity_model_arg(name, code, multmod, alt_extra, work, vpvs=None):
     """Source text of the cluster module's velocity model following NCSN's own setup for a region
-    with two models across a fault (e.g. 'gab': Gabilan + its alternate Diablo, Bear Valley):
+    with two models across a fault (e.g. 'gab': Gabilan + its alternate Diablo, Bear Valley; a region with one
+    model goes to _ncsn_single_model_arg):
     HYPOINVERSE reads NCSN's two gradient models (.crt), their station delays and P-to-S ratios, and
     the alternate-station list (NCSN's file + `alt_extra`, lines 'STA   NET  A') exactly as NCSN
     does (CRT/DEL/PSM/ALT, DEL -1); HypoDD gets the slowness average of the two cut into <= 20 layers;
     SKHASH traces takeoffs through that average and both NCSN models. Returns (text, vpvs, note)."""
     import numpy as np
-    pair = velmodel.ncsn_pair(multmod, code)
+    try:
+        pair = velmodel.ncsn_pair(multmod, code)
+    except ValueError:                                  # a model without an alternate, e.g. 'maa' (Maacama)
+        if alt_extra:
+            raise SystemExit(f"--alternate-extra given, but NCSN model '{code}' has no alternate")
+        return _ncsn_single_model_arg(name, code, multmod, vpvs)
     prim, alt = pair["primary"], pair["alternate"]
     gn, an = velmodel.read_crt_nodes(prim["crt"]), velmodel.read_crt_nodes(alt["crt"])
     avg = velmodel.slowness_average(gn, an)
@@ -109,6 +115,35 @@ def _ncsn_velocity_model_arg(name, code, multmod, alt_extra, work, vpvs=None):
             f"(largest P error {err:.1f} ms, 1-15 km deep, 0-120 km)")
     return text, vpvs, note
 
+
+
+def _ncsn_single_model_arg(name, code, multmod, vpvs=None):
+    """Source text of the cluster module's velocity model for an NCSN region with ONE model (no alternate), as NCSN's
+    multiple-model file reads it: HYPOINVERSE in single-model mode with the model's gradient file, its station delays
+    and its P-to-S relation (CRT 1, DEL 1, PSM 1: S time = POSM * P time + POSB); HypoDD the gradient model cut into
+    <= 20 layers with Vp/Vs = POSM (a constant S offset cancels in differential times); SKHASH takeoffs through the
+    cut model and NCSN's gradient model. Returns (text, vpvs, note)."""
+    import numpy as np
+    m = velmodel.ncsn_single(multmod, code)
+    nodes = velmodel.read_crt_nodes(m["crt"])
+    err, counts = velmodel.greedy_cut(nodes, np.arange(1, 16, 1.0), np.arange(0, 121, 5.0))
+    tops, vp = velmodel.cut(nodes, counts)
+    b = os.path.basename
+    lines = [f"CRT 1 '{{dir}}/{b(m['crt'])}'"]
+    if m["delays"]:
+        lines.append(f"DEL 1 '{{dir}}/{b(m['delays'])}'")
+    lines.append(f"PSM 1 {m['psm'][0]} {m['psm'][1]}")
+    files = tuple(os.path.abspath(x) for x in (m["crt"], m["delays"]) if x)
+    vpvs = vpvs or m["psm"][0]
+    t = ", ".join(f"{x:.3f}" for x in tops)
+    v = ", ".join(f"{x:.3f}" for x in vp)
+    tk = f"(({', '.join(str(z) for z, _ in nodes)}), ({', '.join(str(w) for _, w in nodes)}))"
+    text = (f'layered_velmodel("{name}", ({t}), ({v}), {vpvs}, hyp_lines={tuple(lines)!r}, '
+            f'hyp_files={files!r}, takeoff_models=({tk},))')
+    note = (f"NCSN {code.upper()} (single model, no alternate) {b(m['crt'])} + {b(m['delays'] or 'no delays')}, "
+            f"PSM {m['psm'][0]} {m['psm'][1]}; HypoDD/SKHASH cut {counts} (largest P error {err:.1f} ms, "
+            f"1-15 km deep, 0-120 km); HypoDD Vp/Vs {vpvs}")
+    return text, vpvs, note
 
 ONSET_WINDOW = dict(pre=0.05, post=0.05, bandpass=(1, 40))
 
@@ -268,8 +303,8 @@ def main(argv=None):
     ap.add_argument("--velmodel", required=True,
                     help="'con' (NCSN Concord-Calaveras, Northern California; cut to 20 layers), a "
                          "CSV of layers with columns top_km, vp_km_s (<= 20 rows, half-space last), or "
-                         "'ncsn:<code>' for an NCSN model with an alternate across a fault, e.g. "
-                         "'ncsn:gab' (Bear Valley), read from --ncsn-multmod")
+                         "'ncsn:<code>' for an NCSN regional model read from --ncsn-multmod: with an alternate across "
+                         "a fault, e.g. 'ncsn:gab' (Bear Valley), or a single model, e.g. 'ncsn:maa' (Maacama)")
     ap.add_argument("--ncsn-multmod", help="NCSN multiple-model file (multmod5a.hyp of NCEDC's "
                                            "hypoinv-standalone package), for --velmodel ncsn:<code>")
     ap.add_argument("--alternate-extra", help="extra alternate-model stations ('STA   NET  A' lines) "

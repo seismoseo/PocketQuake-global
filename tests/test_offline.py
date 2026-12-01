@@ -210,6 +210,27 @@ def test_ncsn_model_pair_follows_the_multiple_model_file(tmp_path):
     assert (tmp_path / "ncsn_alternate_stations.del").read_text() == "BAV   NC  A\nBPV   NC  A\n"
 
 
+
+def test_ncsn_single_model_follows_the_multiple_model_file(tmp_path):
+    """--velmodel ncsn:maa: an NCSN model without an alternate reaches HYPOINVERSE as NCSN gives it (single-model
+    mode: CRT 1, DEL 1, PSM 1 with its intercept); HypoDD gets the model cut into <= 20 layers, Vp/Vs = POSM."""
+    from pipeline.clusters._base import layered_velmodel
+    m = tmp_path / "models"
+    m.mkdir()
+    crt = lambda z, v: "X TEST 4 0.1\n" + "".join(f"{x:5.2f}" for x in z) + "\n" + "".join(f"{x:5.2f}" for x in v) + "\n"
+    (m / "maa.crt").write_text(crt((0.0, 3.6, 16.6, 24.0, 26.0), (3.93, 5.55, 5.96, 6.80, 7.80)))
+    (m / "maa5.del").write_text("GVA   NC  0.05 D\n")
+    (tmp_path / "multmod.hyp").write_text(
+        "* test\ncrt 1 './models/ncg.crt'\ncrt 16 './models/maa.crt'\ndel 16 './models/maa5.del'\n"
+        "psm 16 1.716 0.557\nnod 39 26.7 123 20.9 10 8 16\n")
+    text, vpvs, note = run._ncsn_velocity_model_arg("ncsn_maa", "maa", str(tmp_path / "multmod.hyp"), None, str(tmp_path))
+    vm = eval(text, {"layered_velmodel": layered_velmodel})
+    assert vpvs == 1.716 and len(vm.p_rows) <= 20
+    assert vm.hyp_lines == ("CRT 1 '{dir}/maa.crt'", "DEL 1 '{dir}/maa5.del'", "PSM 1 1.716 0.557")
+    assert all(os.path.exists(f) for f in vm.hyp_files) and len(vm.takeoff_rows) == 1
+    with pytest.raises(SystemExit):
+        run._ncsn_velocity_model_arg("ncsn_maa", "maa", str(tmp_path / "multmod.hyp"), str(tmp_path / "x"), str(tmp_path))
+
 class _AllOrNothing:
     """A service like SCEDC (2026-11-29): 'no data' for a whole bulk request if one line has no data."""
     def __init__(self, known):

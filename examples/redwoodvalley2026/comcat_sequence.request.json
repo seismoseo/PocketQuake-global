@@ -1,0 +1,8 @@
+{
+ "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&latitude=39.3623333&longitude=-123.2288333&maxradiuskm=10&starttime=2026-05-24T00:00:00&endtime=2026-12-01&eventtype=earthquake&orderby=time-asc&limit=20000",
+ "search": "10 km of the mainshock epicenter (USGS event page), from 2026-05-24 (30 days before), earthquakes",
+ "retrieved_utc": "2026-11-30T08:28:51Z",
+ "events": 381,
+ "last_event_utc": "2026-11-25T12:44:08.560Z",
+ "sha256": "d32cd2dd8a0caae95b0532595f19e3fe34cdb9a61600c827587cf1207aca630d"
+}

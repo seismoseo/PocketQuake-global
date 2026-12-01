@@ -179,6 +179,31 @@ def ncsn_pair(multmod_path, code):
                 alternate_stations=altfile)
 
 
+def ncsn_single(multmod_path, code):
+    """NCSN's setup of a model `code` that has no alternate (e.g. 'maa', Maacama): its .crt file, delay file and
+    P-to-S relation (PSM POSM POSB), exactly as NCSN's multiple-model file reads them; paths resolved against the
+    file's folder."""
+    import os
+    import re
+    base = os.path.dirname(os.path.abspath(multmod_path))
+    crt, dly, psm = {}, {}, {}
+    for raw in open(multmod_path):
+        m = re.match(r"\s*(crt|del|psm)\s+(-?\d+)\s+(.*)$", raw, re.IGNORECASE)
+        if not m:
+            continue
+        cmd, n, rest = m.group(1).lower(), int(m.group(2)), m.group(3)
+        if cmd in ("crt", "del") and n > 0:
+            path = os.path.normpath(os.path.join(base, re.search(r"'([^']+)'", rest).group(1)))
+            (crt if cmd == "crt" else dly)[n] = path
+        elif cmd == "psm":
+            x = rest.split()
+            psm[n] = (float(x[0]), float(x[1]))
+    hit = [n for n, p in crt.items() if os.path.basename(p).lower() == f"{code.lower()}.crt"]
+    if not hit:
+        raise ValueError(f"{multmod_path}: no model '{code}' found")
+    n = hit[0]
+    return dict(crt=crt[n], delays=dly.get(n), psm=psm.get(n, (1.75, 0.0)))
+
 def slowness_average(nodes_a, nodes_b):
     """Gradient-model nodes at the union of both models' node depths, velocity = harmonic mean
     (the slowness average) of the two models there; constant below the last node."""
