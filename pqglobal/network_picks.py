@@ -28,6 +28,8 @@ from obspy.geodetics import gps2dist_azimuth
 # FDSN event services that return picks (includearrivals=true), by catalog id prefix. USGS ComCat
 # itself serves no picks over fdsnws.
 PICK_SERVICES = {"nc": "NCEDC", "bk": "NCEDC", "ci": "SCEDC"}
+# Event ids given as resource identifiers (smi:<authority>/...), by authority: SED's catalog (FDSN text from eida.ethz.ch)
+SMI_SERVICES = {"ch.ethz.sed": "ETH"}
 MATCH_DT_S = 2.0
 MATCH_KM = 10.0
 PAD_DEG = 0.05            # box padding around the catalog (routine vs catalog locations differ)
@@ -40,7 +42,11 @@ COLUMNS = ["event_id", "network", "station", "location", "channel", "phase", "ti
 
 def service_for(catalog: pd.DataFrame) -> str | None:
     """The pick service for a catalog: the most common id prefix's service, or None."""
-    pref = catalog["source_id"].astype(str).str.extract(r"^([a-z]+)", expand=False).dropna()
+    ids = catalog["source_id"].astype(str)
+    auth = ids.str.extract(r"^smi:([^/]+)/", expand=False).dropna()
+    if len(auth):
+        return SMI_SERVICES.get(auth.mode().iloc[0])
+    pref = ids.str.extract(r"^([a-z]+)", expand=False).dropna()
     return PICK_SERVICES.get(pref.mode().iloc[0]) if len(pref) else None
 
 

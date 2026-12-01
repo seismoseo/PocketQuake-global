@@ -227,7 +227,7 @@ def augment(a):
         df = catmod.from_usgs(a.start, a.end, box=box, minmagnitude=a.minmag,
                               cache_csv=os.path.join(a.work, f"comcat_raw_{stamp}.csv"))
     else:
-        df = catmod.from_usgs_csv(a.catalog_csv)
+        df = catmod.read_catalog_file(a.catalog_csv)
     new_csv = os.path.join(a.work, f"event_catalog_new_{stamp}.csv")
     print("[augment] newer catalog", catmod.write(df, new_csv), "->", new_csv)
     old, new = pd.read_csv(cat_csv), pd.read_csv(new_csv)
@@ -288,7 +288,8 @@ def main(argv=None):
     ap.add_argument("--work", required=True, help="working directory for stages 1-3")
     g = ap.add_mutually_exclusive_group(required=True)
     g.add_argument("--usgs-box", help="lat0,lat1,lon0,lon1 (ComCat query)")
-    g.add_argument("--catalog-csv", help="a ComCat CSV export")
+    g.add_argument("--catalog-csv", help="a ComCat CSV export, or an FDSN event service's text file "
+                                         "(format=text, e.g. SED's: first line '#EventID|Time|...')")
     ap.add_argument("--start", help="catalog start, UTC (YYYY-MM-DD[THH:MM:SS]), with --usgs-box")
     ap.add_argument("--end", help="catalog end, UTC, with --usgs-box")
     ap.add_argument("--minmag", type=float, help="smallest catalog magnitude")
@@ -355,7 +356,7 @@ def main(argv=None):
             df = catmod.from_usgs(a.start, a.end, box=box, minmagnitude=a.minmag,
                                   cache_csv=os.path.join(a.work, "comcat_raw.csv"))
         else:
-            df = catmod.from_usgs_csv(a.catalog_csv)
+            df = catmod.read_catalog_file(a.catalog_csv)
         if a.largest:
             df = df.sort_values("magnitude", ascending=False, kind="mergesort").head(a.largest)
         print("[catalog]", catmod.write(df, cat_csv))

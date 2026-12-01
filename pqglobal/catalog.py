@@ -1,4 +1,5 @@
-"""Event catalogs: a USGS ComCat CSV or an FDSN event query → the cluster's UTC catalog CSV.
+"""Event catalogs: a USGS ComCat CSV, an FDSN event service's text file (e.g. SED's) or an FDSN event query → the
+cluster's UTC catalog CSV.
 
 Output columns (what the relocation pipeline's UTC reader takes): time (ISO 8601 UTC), latitude,
 longitude, depth (km), magnitude, plus mag_type and source_id for the record.
@@ -32,6 +33,37 @@ def from_usgs_csv(path: str) -> pd.DataFrame:
         "mag_type": df.get("magType", pd.Series([""] * len(df))).astype(str),
         "source_id": df.get("id", pd.Series([""] * len(df))).astype(str),
     })
+
+
+def from_fdsn_text(path) -> pd.DataFrame:
+    """An FDSN event service's text format (format=text), as SED (eida.ethz.ch), EMSC and other FDSN event services
+    return it: a header line '#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|
+    MagType|Magnitude|MagAuthor|EventLocationName[|EventType]', then one '|'-separated line per event. Times are UTC
+    (written without a zone). source_id is the service's EventID, e.g. smi:ch.ethz.sed/sc25a/Event/2026uxrysn."""
+    df = pd.read_csv(path, sep="|", dtype=str, keep_default_na=False)
+    df.columns = [c.strip().lstrip("#").strip() for c in df.columns]
+    need = {"EventID", "Time", "Latitude", "Longitude", "Depth/km", "Magnitude"}
+    missing = need - set(df.columns)
+    if missing:
+        raise ValueError(f"{path}: not an FDSN event text file (missing {sorted(missing)})")
+    num = lambda c: pd.to_numeric(df[c].str.strip(), errors="coerce")
+    return pd.DataFrame({
+        "time": [str(UTCDateTime(t.strip())) for t in df["Time"]],
+        "latitude": num("Latitude"), "longitude": num("Longitude"), "depth": num("Depth/km"),
+        "magnitude": num("Magnitude"),
+        "mag_type": df.get("MagType", pd.Series([""] * len(df))).str.strip(),
+        "source_id": df["EventID"].str.strip(),
+    })
+
+
+def read_catalog_file(path) -> pd.DataFrame:
+    """A catalog file in either format: a USGS ComCat CSV export, or an FDSN event service's text format (its first
+    line starts with '#EventID|'). Returns the columns of from_usgs_csv."""
+    with open(path) as f:
+        first = f.readline().lstrip()
+    if first.startswith("#") and "|" in first:
+        return from_fdsn_text(path)
+    return from_usgs_csv(path)
 
 
 def from_usgs(starttime, endtime, box=None, latitude: float | None = None,
