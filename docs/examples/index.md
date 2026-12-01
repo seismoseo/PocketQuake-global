@@ -1,6 +1,7 @@
 # Examples
 
 Three Californian earthquake sequences of 2026, each run end to end with PocketQuake-global, and one validation. Each
+example page has an **interactive 3-D view** of the relocated sequence that you can rotate and zoom. Each
 example comes with a script that holds every setting, its frozen inputs, the reference values of its run, a check
 script, figures, an executed notebook, and **its relocated catalog as one CSV that you can download without running
 anything**.

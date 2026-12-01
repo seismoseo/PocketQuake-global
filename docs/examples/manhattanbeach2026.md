@@ -21,6 +21,16 @@ aftershocks lie on one fault plane or two.
 looking WNW along the strike of the NE-dipping USGS Mww nodal plane. The two nodal planes form an X through the
 hypocenter; the beachballs are drawn as seen in the section, so their nodal lines run parallel to it.*
 
+## In 3-D
+
+<iframe src="../../interactive/manhattanbeach2026_3d.html" width="100%" height="680" style="border: 1px solid #ddd; border-radius: 4px;"
+        title="manhattanbeach2026: interactive 3-D view of the relocated sequence" loading="lazy"></iframe>
+
+*Interactive: the relocated sequence (snapshot C) with both nodal planes of the USGS Mww. Seen along their strike, the planes form an X through the hypocenter; the burst of 30 November sits apart, about 6 km away. Drag to rotate, scroll to zoom, double-click to reset. Hover over an event for its time,
+magnitude and 95 % errors. Click a legend entry to hide or show it: **ComCat (the network's locations)** is hidden at
+first; show it to compare the network's catalog with the relocation. True scale; depth below sea level; km from
+ComCat's mainshock epicenter. [Open it full screen](../interactive/manhattanbeach2026_3d.html).*
+
 ## Settings
 
 | | |

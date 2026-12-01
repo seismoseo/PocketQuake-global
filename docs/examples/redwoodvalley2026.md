@@ -16,6 +16,16 @@ What this example adds:
 *(a) The 28 stations. (b) Every event in NCSN's catalog (open gray) and in this relocation (blue). (c, d) True-scale
 sections through the relocated hypocenter, along and across the strike of the USGS Mwb nodal plane.*
 
+## In 3-D
+
+<iframe src="../../interactive/redwoodvalley2026_3d.html" width="100%" height="680" style="border: 1px solid #ddd; border-radius: 4px;"
+        title="redwoodvalley2026: interactive 3-D view of the relocated sequence" loading="lazy"></iframe>
+
+*Interactive: the relocated sequence with the NNW planes of USGS Mwb (53°) and Mww (86°), and the Maacama fault traces at the surface. Seen along strike, the events follow the gently dipping Mwb plane, not the near-vertical one. Drag to rotate, scroll to zoom, double-click to reset. Hover over an event for its time,
+magnitude and 95 % errors. Click a legend entry to hide or show it: **ComCat (the network's locations)** is hidden at
+first; show it to compare the network's catalog with the relocation. True scale; depth below sea level; km from
+ComCat's mainshock epicenter. [Open it full screen](../interactive/redwoodvalley2026_3d.html).*
+
 ## Settings
 
 | | |

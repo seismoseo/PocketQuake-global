@@ -5,6 +5,11 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **Interactive 3-D views** in the documentation: each example page (Pinnacles, Manhattan Beach, Redwood Valley) embeds
+  a rotatable, true-scale view of its relocated sequence (Plotly): events colored by time and sized by magnitude, with
+  their bootstrap errors on hover; the network's own locations as a switchable layer; the mainshock's moment-tensor
+  planes and the mapped fault traces. `python docs/interactive/make_views.py` rebuilds them from the committed example
+  files only.
 - **Documentation site** for Read the Docs (MkDocs Material, as PocketQuake's): `mkdocs.yml`, `.readthedocs.yaml`,
   `requirements-docs.txt` and `docs/*.md`. It explains the package for readers who do not know PocketQuake: quickstart,
   installation, how a run works, catalogs and data centres, velocity models, `--augment`, outputs, S on T, every option,
