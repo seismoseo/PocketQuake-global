@@ -1,17 +1,17 @@
 {
- "source": "USGS ComCat event pages: the 'moment-tensor' products of the catalog's events that have one (snapshot B)",
+ "source": "USGS ComCat event pages: the 'moment-tensor' products of the catalog's events that have one (snapshot C)",
  "urls": [
   "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581136&format=geojson",
+  "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581448&format=geojson",
   "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581512&format=geojson",
   "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581824&format=geojson",
   "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41581864&format=geojson",
   "https://earthquake.usgs.gov/fdsnws/event/1/query?eventid=ci41582168&format=geojson"
  ],
- "retrieved_utc": {
-  "ci41581136, ci41581512, ci41581864, ci41582168": "2026-11-29T04:58:22Z",
-  "ci41581824": "2026-11-29T08:34:01Z"
- },
+ "retrieved_utc": "2026-12-01T00:59:24Z",
  "fields": "copied as posted (strings): derived-magnitude-type, derived-magnitude, scalar-moment, review-status, nodal-plane-1/2-strike/dip/rake (posted by USGS only), tensor-mrr ... tensor-mtp; moments in N m (scalar moment 3.724E+16 N m = Mw 4.98 for SCSN's, 5.49E+16 N m = Mw 5.09 for USGS Mww)",
- "rows": 7,
- "sha256": "01ec37b14ea2b2b5711fc11dbc921d91f1773b63b2cf12fc9f0b7d5586ed65f7"
+ "rows": 11,
+ "events": 6,
+ "earlier": "snapshot B's file (7 rows, 5 events, retrieved 2026-11-29) is reproduced row for row by this retrieval",
+ "sha256": "7a6f161f606272fc48830fcca7f9391bae3c515ec0feb181a89234884906d976"
 }

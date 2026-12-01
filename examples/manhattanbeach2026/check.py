@@ -14,6 +14,8 @@
   planes       one fault plane or two (planes.py): the single best plane, the best two-plane split (k-planes), its RMS
                ratio, stability, the angle between the planes and to the USGS Mww planes, the verdict; the null test
                against 500 single-plane clouds; the hypocenter's distance to each plane; their intersection line
+  main_cloud   the same split without the aftershocks farther than 5 km from the hypocenter (snapshot C's remote
+               burst): the events left out, and the split of the rest (reported, as in the project analysis)
   on_plane2    on USGS Mww plane 2 (303/43): the foreshocks (number, farthest from the hypocenter, up-dip of it);
                aftershocks up-dip of the hypocenter and within the mainshock's
                3-MPa crack radius; median distance from the hypocenter of the first 10 minutes and of the rest
@@ -39,7 +41,7 @@ import planes as PL                                    # noqa: E402
 
 HERE = G.HERE
 RUN_DIR, WORK = G.RUN_DIR, G.WORK
-# snapshot A from an empty folder, then --augment to snapshot B, 2026-11-29 (see README)
+# snapshot A from an empty folder, then --augment to snapshot B (2026-11-29) and to snapshot C (2026-12-01); see README
 REFERENCE = json.load(open(HERE / "reference.json")) if (HERE / "reference.json").is_file() else {}
 
 
@@ -128,6 +130,12 @@ def compute(run_dir=RUN_DIR, work=WORK):
                          hypocenter_distance_to_A_B_km=pr["hypocenter_distance_to_A_B_km"],
                          intersection_trend_plunge=pr["intersection_trend_plunge"],
                          intersection_distance_from_hypocenter_km=pr["intersection_distance_from_hypocenter_km"])
+    mc, mp = PL.main_cloud(pos)
+    mt2 = mp["two_planes"]
+    res["main_cloud"] = dict(**mc, aftershocks=mp["n"], plane_A=[mt2[0]["strike"], mt2[0]["dip"], mt2[0]["events"]],
+                             plane_B=[mt2[1]["strike"], mt2[1]["dip"], mt2[1]["events"]], rms_ratio=mp["rms_ratio"],
+                             normal_wobble_95pct_deg=[mt2[0]["normal_wobble_95pct_deg"], mt2[1]["normal_wobble_95pct_deg"]],
+                             angle_between_deg=mp["angle_between_deg"], verdict=mp["verdict"])
     # on plane 2
     r0 = float(G.crack_radius_km(c.loc[G.MAINSHOCK, "magnitude"]))
     dist = np.hypot(aft.plane2_along, aft.plane2_updip)

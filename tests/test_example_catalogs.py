@@ -13,16 +13,17 @@ COLUMNS = ["event", "time", "magnitude", "magnitude_type", "comcat_latitude", "c
            "dtcc_err95_north_m", "dtcc_err95_depth_m"]
 
 
-@pytest.mark.parametrize("name, catalog, counts", [
-    ("pinnacles2026", "comcat_sequence.csv", (176, 176, 163, 172)),
-    ("manhattanbeach2026", "comcat_sequence_b.csv", (116, 116, 112, 111)),
-    ("redwoodvalley2026", "comcat_sequence.csv", (381, 380, 335, 359)),
+@pytest.mark.parametrize("name, catalog, counts, extra", [
+    ("pinnacles2026", "comcat_sequence.csv", (176, 176, 163, 172), set()),
+    # snapshot C; the run also keeps ci41582360, an event of snapshot B that ComCat deleted later (augmentation is additive)
+    ("manhattanbeach2026", "comcat_sequence_c.csv", (165, 165, 162, 159), {"ci41582360"}),
+    ("redwoodvalley2026", "comcat_sequence.csv", (381, 380, 335, 359), set()),
 ])
-def test_relocated_catalog(name, catalog, counts):
+def test_relocated_catalog(name, catalog, counts, extra):
     f = pd.read_csv(EX / name / f"{name}_relocated.csv")
     c = pd.read_csv(EX / name / catalog)
     assert list(f.columns) == COLUMNS
-    assert sorted(f.event) == sorted(c.id)                          # one row per ComCat event
+    assert sorted(f.event) == sorted(set(c.id) | extra) and not (extra & set(c.id))   # one row per ComCat event
     n = (len(f), f.hypoinverse_latitude.notna().sum(), f.dtct_latitude.notna().sum(), f.dtcc_latitude.notna().sum())
     assert n == counts
     # relocations stay near ComCat's epicenters (km) and carry their errors

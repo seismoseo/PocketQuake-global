@@ -5,6 +5,14 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- `examples/manhattanbeach2026/` follows the sequence to snapshot C (ComCat, 1 Dec 2026: 164 events to 2.0 days
+  after the mainshock; 165 in the run, which keeps an event ComCat deleted later). `./examples/manhattanbeach2026.sh
+  augment c [apply]` adds it after snapshot B. The reference values, the relocated catalog, the three figures, the
+  notebook and the moment tensors (11 solutions, 6 events) are now those of snapshot C. The README's reading changes:
+  a burst of 7 events 6.2 km from the hypocenter on 30 Nov flattens the dip test, and the two-plane split is no longer
+  conjugate; without the burst (new `check.py` group `main_cloud`) the main cloud does not split. `planes.py` labels
+  the planes in a fixed order (A: the one nearer USGS Mww plane 1) and looks along their intersection from the east;
+  the figures note events beyond their frames and span two days.
 - **Fixed: an event without a magnitude no longer stops the focal mechanisms** (PocketQuake 231d5ae,
   korea-cluster-relocation 2ab468a). SKHASH refused its whole input when one catalog event had a blank magnitude
   (Redwood Valley: ComCat nc75383741). Such events now get the 0.0 placeholder already used for events missing from

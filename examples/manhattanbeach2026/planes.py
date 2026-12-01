@@ -63,6 +63,11 @@ def plane_test(P, rng, nboot=200):
     """The two-plane test. Returns (result dict, labels, one-plane fit, two-plane fit, bootstrap normals)."""
     one = kplanes(P, 1, 1, rng)
     two = kplanes(P, 2, 200, rng)
+    # label order fixed: plane A is the one nearer USGS Mww plane 1 (106/48), plane B the other (k-planes returns them in
+    # random order; the split, its numbers and the random draws are unchanged by this)
+    n1 = G.normal_of(*G.USGS_MWW_1[:2])
+    if G.angle_between_planes(two[2][0][1], n1) > G.angle_between_planes(two[2][1][1], n1):
+        two = (two[0], 1 - two[1], [two[2][1], two[2][0]])
     rms1, rms2 = np.sqrt(one[0] / len(P)), np.sqrt(two[0] / len(P))
     n_ref = [f[1] for f in two[2]]
     dev, boot = [[], []], [[], []]
@@ -120,6 +125,7 @@ def intersection(two):
     a, b = enu(nA), enu(nB)
     L = np.cross(a, b)
     L /= np.linalg.norm(L)
+    L = -L if L[0] < 0 else L                           # look along the line toward the east, from the same side every time
     x = np.linalg.solve(np.vstack([a, b, L]), np.array([a @ enu(cA), b @ enu(cB), 0.0]))
     return L, x
 
@@ -158,3 +164,20 @@ def analyse(pos, nsim=500):
                hypocenter_distance_to_A_B_km=[round(float(abs(cA @ nA)), 3), round(float(abs(cB @ nB)), 3)],
                intersection_trend_plunge=list(trend_plunge(L)), intersection_distance_from_hypocenter_km=round(float(np.linalg.norm(x0)), 3))
     return res, aft, one, two, boot, null, L, x0
+
+
+BURST_KM = 5.0     # snapshot C: a burst of 7 events on 30 Nov, 6.2 km from the hypocenter; the main cloud ends at 4.1 km
+
+
+def main_cloud(pos, max_km=BURST_KM):
+    """The plane test without the aftershocks farther than max_km from the hypocenter (the remote burst of snapshot C):
+    the events left out, and the same test on the rest (no null test). Reported, not graded (as in the project analysis)."""
+    aft = pos[(pos.minutes > 0) & ~pos.ms]
+    dist = np.sqrt(aft.east ** 2 + aft.north ** 2 + aft.down ** 2)
+    far, main = aft[dist > max_km], aft[dist <= max_km]
+    res = plane_test(main[["east", "north", "down"]].values, np.random.default_rng(SEED))[0]
+    out = dict(beyond_km=max_km, events_beyond=int(len(far)),
+               beyond_hours_after_mainshock=[round(float(far.minutes.min() / 60), 2), round(float(far.minutes.max() / 60), 2)] if len(far) else None,
+               beyond_distance_km=[round(float(dist[dist > max_km].min()), 2), round(float(dist[dist > max_km].max()), 2)] if len(far) else None,
+               main_cloud_max_distance_km=round(float(dist[dist <= max_km].max()), 2))
+    return out, res

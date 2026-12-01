@@ -1,41 +1,41 @@
 {
  "picks_P": {
-  "pairs": 343,
+  "pairs": 681,
   "median_abs_s": 0.022,
-  "within_0p1": 0.808,
-  "impulsive_pairs": 155,
-  "impulsive_within_0p1": 0.974,
-  "emergent_pairs": 188,
-  "emergent_within_0p1": 0.67
+  "within_0p1": 0.834,
+  "impulsive_pairs": 285,
+  "impulsive_within_0p1": 0.982,
+  "emergent_pairs": 396,
+  "emergent_within_0p1": 0.727
  },
  "picks_S": {
-  "pairs": 259,
-  "median_abs_s": 0.108,
-  "within_0p1": 0.486,
-  "impulsive_pairs": 13,
-  "impulsive_within_0p1": 0.846,
-  "emergent_pairs": 246,
-  "emergent_within_0p1": 0.467
+  "pairs": 599,
+  "median_abs_s": 0.088,
+  "within_0p1": 0.533,
+  "impulsive_pairs": 28,
+  "impulsive_within_0p1": 0.821,
+  "emergent_pairs": 571,
+  "emergent_within_0p1": 0.518
  },
  "located": {
-  "events": 116,
-  "hypoinverse": 116,
-  "hypodd_dtct": 112,
-  "hypodd_dtcc": 111,
+  "events": 165,
+  "hypoinverse": 165,
+  "hypodd_dtct": 162,
+  "hypodd_dtcc": 159,
   "hypoinverse_median_rms_s": 0.35
  },
  "depth": {
-  "events": 111,
+  "events": 159,
   "median_offset_from_scsn_east_north_down_km": [
-   -0.52,
-   -1.36,
-   4.18
+   -0.29,
+   -1.29,
+   4.14
   ],
-  "median_depth_dtcc_km": 16.38,
-  "median_depth_scsn_km": 12.16
+  "median_depth_dtcc_km": 16.26,
+  "median_depth_scsn_km": 11.98
  },
  "mechanisms": {
-  "events": 109,
+  "events": 157,
   "quality_A_or_B": 0,
   "mainshock": [
    341.8,
@@ -48,96 +48,127 @@
   "mainshock_kagan_to_scsn_tmts_deg": 74.1
  },
  "fault_plane": {
-  "aftershocks": 104,
-  "plane1_apparent_dip": -9.5,
+  "aftershocks": 152,
+  "plane1_apparent_dip": 4.6,
   "plane1_dip_95pct": [
-   -19.1,
-   1.3
+   -4.6,
+   9.1
   ],
-  "plane1_share_same_direction": 0.043,
-  "plane1_median_distance_km": 0.821,
-  "plane1_within_0p5_km": 15,
-  "plane1_hanging_wall": 97,
-  "plane2_apparent_dip": 12.1,
+  "plane1_share_same_direction": 0.88,
+  "plane1_median_distance_km": 0.834,
+  "plane1_within_0p5_km": 23,
+  "plane1_hanging_wall": 130,
+  "plane2_apparent_dip": -3.9,
   "plane2_dip_95pct": [
-   5.1,
-   18.1
+   -6.7,
+   2.8
   ],
-  "plane2_share_same_direction": 1.0,
-  "plane2_median_distance_km": 0.226,
-  "plane2_within_0p5_km": 80,
-  "plane2_hanging_wall": 47,
+  "plane2_share_same_direction": 0.08,
+  "plane2_median_distance_km": 0.262,
+  "plane2_within_0p5_km": 111,
+  "plane2_hanging_wall": 75,
   "free_plane": [
-   317.2,
-   10.2
+   142.2,
+   3.2
   ],
-  "free_plane_to_plane1_deg": 57.0,
-  "free_plane_to_plane2_deg": 33.4
+  "free_plane_to_plane1_deg": 45.5,
+  "free_plane_to_plane2_deg": 46.2
  },
  "planes": {
-  "aftershocks": 104,
+  "aftershocks": 152,
   "one_plane": [
-   317.2,
-   10.2
+   142.2,
+   3.2
   ],
-  "one_plane_rms_m": 261,
+  "one_plane_rms_m": 339,
   "plane_A": [
-   99.9,
-   22.2,
-   60
+   94.4,
+   18.1,
+   82
   ],
   "plane_B": [
-   319.1,
-   30.5,
-   44
+   308.0,
+   18.1,
+   70
   ],
-  "rms_ratio": 0.455,
+  "rms_ratio": 0.382,
   "normal_wobble_95pct_deg": [
-   4.1,
-   15.3
+   7.2,
+   5.4
   ],
-  "angle_between_deg": 49.5,
+  "angle_between_deg": 34.6,
   "A_B_to_nearest_mww_plane_deg": [
-   26.1,
-   15.8
+   30.6,
+   25.2
   ],
-  "verdict": "conjugate planes",
+  "verdict": "several planes",
   "null_rms_ratio_5_50_95": [
-   0.535,
-   0.577,
-   0.616
+   0.549,
+   0.585,
+   0.62
   ],
   "null_verdict": "distinct from one noisy plane",
   "median_distance_own_other_m": [
-   74,
-   397
+   66,
+   314
   ],
   "hypocenter_distance_to_A_B_km": [
-   0.812,
-   0.18
+   0.742,
+   0.152
   ],
   "intersection_trend_plunge": [
-   123.2,
-   9.2
+   111.2,
+   5.4
   ],
-  "intersection_distance_from_hypocenter_km": 0.931
+  "intersection_distance_from_hypocenter_km": 1.096
+ },
+ "main_cloud": {
+  "beyond_km": 5.0,
+  "events_beyond": 7,
+  "beyond_hours_after_mainshock": [
+   40.44,
+   43.12
+  ],
+  "beyond_distance_km": [
+   6.19,
+   6.27
+  ],
+  "main_cloud_max_distance_km": 4.07,
+  "aftershocks": 145,
+  "plane_A": [
+   97.1,
+   20.4,
+   74
+  ],
+  "plane_B": [
+   307.3,
+   18.2,
+   71
+  ],
+  "rms_ratio": 0.54,
+  "normal_wobble_95pct_deg": [
+   31.9,
+   7.7
+  ],
+  "angle_between_deg": 37.2,
+  "verdict": "one plane (or an unresolved volume)"
  },
  "on_plane2": {
   "foreshocks": 6,
-  "foreshocks_max_distance_km": 0.42,
+  "foreshocks_max_distance_km": 0.4,
   "foreshocks_updip": 6,
-  "aftershocks_updip": 96,
+  "aftershocks_updip": 129,
   "mainshock_crack_radius_3MPa_km": 1.82,
-  "within_crack_radius": 83,
+  "within_crack_radius": 109,
   "first_10_min": 5,
-  "first_10_min_median_distance_km": 1.38,
+  "first_10_min_median_distance_km": 1.43,
   "later_median_distance_km": 1.19
  },
  "relocated_catalog": {
-  "events": 116,
-  "hypoinverse": 116,
-  "dtct": 112,
-  "dtcc": 111,
+  "events": 165,
+  "hypoinverse": 165,
+  "dtct": 162,
+  "dtcc": 159,
   "same_events_as_file": true,
   "max_dtcc_difference_from_file_m": 0.0
  }
