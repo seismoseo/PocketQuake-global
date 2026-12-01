@@ -1,0 +1,8 @@
+{
+ "url": "https://earthquake.usgs.gov/arcgis/rest/services/haz/Qfaults/MapServer/21/query?geometry=-123.7%2C39.0%2C-122.76%2C39.72&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&outFields=%2A&outSR=4326&f=geojson",
+ "retrieved_utc": "2026-11-30T08:42:40Z",
+ "full_file_sha256": "587ffa130679a0383ab57cd0a52195e9e83a63a4f5a22045ceaa22172ca57c24",
+ "selection": "features with a vertex in lon -123.45..-123.05, lat 39.2..39.5; properties fault_name, section_name, slip_sense, age, linetype",
+ "features": 132,
+ "sha256": "741503e77e3b9455e666d344174297f438ecb3a0bdc6145f7c57da86cc8c0b0c"
+}

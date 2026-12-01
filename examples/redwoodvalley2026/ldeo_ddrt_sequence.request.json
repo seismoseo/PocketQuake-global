@@ -1,0 +1,9 @@
+{
+ "url": "https://nocaldd.ldeo.columbia.edu/catalog/NCAeqDDRT.v202201",
+ "retrieved_utc": "2026-11-30T08:42:29Z",
+ "full_file_sha256": "53156711c1f078ff1e9def29d577e3ee19461bf0e7f32b50b231a83da3a56c3f",
+ "selection": "the lines whose event id (column 14, NCSN cuspid) is one of comcat_sequence.csv's events",
+ "columns": "yr mo dy hr mi sc lat lon depth ex ey ez mag cuspid version base method",
+ "lines": 381,
+ "sha256": "6abecfc7496f78b20cc10938a43b8cf481063f021eb3fe12707564f26de97a79"
+}

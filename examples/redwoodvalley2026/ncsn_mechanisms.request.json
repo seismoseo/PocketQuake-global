@@ -1,0 +1,8 @@
+{
+ "url_pattern": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid={}",
+ "retrieved_utc": "2026-12-01T00:56:59Z",
+ "events_queried": 381,
+ "rows": 67,
+ "sha256": "be898a31ea8d75bb9a0fc1aed3d65daf8c1a9320ecce57dd473cf80997d13c25",
+ "note": "NCSN's ComCat focal-mechanism products (automatic first motions) of the catalog events"
+}
