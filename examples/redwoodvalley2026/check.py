@@ -6,13 +6,17 @@ Groups (this folder's README):
   picks_P, picks_S   PhaseNet+ against NCSN's analyst picks (ComCat 'manual', same event, station and phase)
   located            HYPOINVERSE, HypoDD dt.ct and dt.cc counts; dt.cc bootstrap 95 % half-widths (median)
   vs_ncsn, vs_ldeo   the dt.cc relocation against NCSN's catalog (ComCat) and LDEO's real-time DD relocation
-                     (ldeo_ddrt_sequence.txt): median offset and centroid-removed median differences
+                     (ldeo_ddrt_sequence.txt; its DD solutions only): median offset and centroid-removed median
+                     differences
   mainshock          SKHASH's mechanism against USGS Mww (Kagan angle)
   mechanisms         reliable = SKHASH quality A or B with one solution; against NCSN's automatic first-motion
                      mechanisms (ncsn_mechanisms.csv, preferred solution fm1); faulting style; near or off the fault
   fault_plane        which of the mainshock's NNW nodal planes (USGS Mww, Mwr, Mwb) has the most first-30-day
                      aftershocks within 0.5 km (within +-5 km of the hypocenter along strike and down dip); the free
                      plane fit; the near-fault events of that plane, their extent and their density near the hypocenter
+  catalogs           the same events (in our dt.cc relocation and LDEO's DD) in NCSN's catalog, LDEO's and ours, each
+                     from its own mainshock: free plane fit of the first-30-day aftershocks, and how tightly they
+                     follow USGS Mwb's plane through that hypocenter (count within 0.5 km, robust width)
   maacama            in the vertical section across that plane's strike through the hypocenter: where the mapped
                      Maacama traces (usgs_qfaults.geojson) cross it, where each mainshock plane reaches the surface
                      (km from the hypocenter, + = toward the dip direction), and the dip that would reach the traces
@@ -43,13 +47,7 @@ CATALOG_COLUMNS = ["event", "time", "magnitude", "magnitude_type", "comcat_latit
                    "dtcc_err95_east_m", "dtcc_err95_north_m", "dtcc_err95_depth_m"]
 
 
-def read_ddrt(path=HERE / "ldeo_ddrt_sequence.txt"):
-    rows = [ln.split() for ln in open(path) if ln.strip()]
-    d = pd.DataFrame(rows, columns="yr mo dy hr mi sc lat lon depth ex ey ez mag cusp ver base meth".split())
-    for c in ("lat", "lon", "depth"):
-        d[c] = pd.to_numeric(d[c])
-    d["event"] = "nc" + d.cusp
-    return d.drop_duplicates("event").set_index("event")
+read_ddrt = G.read_ddrt                                  # LDEO's DD solutions only (METH = HINV dropped)
 
 
 def picks(run_dir, work):
@@ -164,7 +162,30 @@ def compute(run_dir=G.RUN_DIR, work=G.WORK):
                           trace_crossings_km=[round(v, 2) for v in cross],
                           plane_reaches_surface_km=surf,
                           dip_to_reach_traces_deg=[round(float(np.degrees(np.arctan(h["depth_km"] / abs(v)))), 1) for v in cross])
+    res["catalogs"] = three_catalogs(run, work)
     return res
+
+
+def three_catalogs(run_dir=G.RUN_DIR, work=G.WORK):
+    """The same events in NCSN's catalog, LDEO's real-time DD and ours, each from its own mainshock hypocenter: the
+    first-30-day aftershocks' free plane fit (dip 16-84 % from 1,000 resamples), and against USGS Mwb's plane through
+    that hypocenter (within +-5 km along strike and down dip) the count within 0.5 km and the robust width across
+    it (IQR / 1.349 of the distances)."""
+    rng = np.random.default_rng(G.SEED)
+    sdr = G.PLANES["USGS Mwb"]
+    out = {}
+    for name, d in G.catalogs(run_dir, work).items():
+        P = d.loc[(d.days > 0) & (d.days <= 30), ["east", "north", "down"]].values
+        st, dp, _ = G.plane_of(P)
+        dips = [G.plane_of(P[rng.integers(0, len(P), len(P))])[1] for _ in range(1000)]
+        al, dd, off = G.on_plane(P, *sdr[:2])
+        box = (np.abs(al) <= 5) & (np.abs(dd) <= 5)
+        q = np.percentile(off[box], [25, 75])
+        out[name] = dict(events=int(len(d)), aftershocks_30d=int(len(P)), free_fit=[round(st, 1), round(dp, 1)],
+                         free_fit_dip_16_84=[round(float(v), 1) for v in np.percentile(dips, [16, 84])],
+                         mwb_within_0p5km=int((box & (np.abs(off) <= NEAR)).sum()),
+                         mwb_width_m=int(round((q[1] - q[0]) / 1.349 * 1e3)))
+    return out
 
 
 def relocated_catalog(run_dir=G.RUN_DIR, work=G.WORK):

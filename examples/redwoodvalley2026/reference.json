@@ -36,14 +36,14 @@
   "centroid_removed_median_vertical_m": 299
  },
  "vs_ldeo": {
-  "events": 359,
+  "events": 357,
   "median_offset_east_north_down_km": [
-   -0.078,
+   -0.079,
    0.045,
    0.118
   ],
-  "centroid_removed_median_horizontal_m": 129,
-  "centroid_removed_median_vertical_m": 271
+  "centroid_removed_median_horizontal_m": 127,
+  "centroid_removed_median_vertical_m": 270
  },
  "mainshock": {
   "skhash": [
@@ -135,5 +135,49 @@
    42.8,
    43.6
   ]
+ },
+ "catalogs": {
+  "NCSN": {
+   "events": 357,
+   "aftershocks_30d": 222,
+   "free_fit": [
+    342.9,
+    41.0
+   ],
+   "free_fit_dip_16_84": [
+    34.9,
+    47.0
+   ],
+   "mwb_within_0p5km": 14,
+   "mwb_width_m": 440
+  },
+  "LDEO": {
+   "events": 357,
+   "aftershocks_30d": 222,
+   "free_fit": [
+    339.2,
+    37.1
+   ],
+   "free_fit_dip_16_84": [
+    29.1,
+    44.9
+   ],
+   "mwb_within_0p5km": 143,
+   "mwb_width_m": 315
+  },
+  "ours": {
+   "events": 357,
+   "aftershocks_30d": 222,
+   "free_fit": [
+    334.0,
+    33.6
+   ],
+   "free_fit_dip_16_84": [
+    27.8,
+    39.5
+   ],
+   "mwb_within_0p5km": 131,
+   "mwb_width_m": 327
+  }
  }
 }

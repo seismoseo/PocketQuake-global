@@ -105,6 +105,51 @@ def positions(run_dir=RUN_DIR, work=WORK):
     return d
 
 
+def read_ddrt(path=HERE / "ldeo_ddrt_sequence.txt", dd_only=True):
+    """LDEO's real-time double-difference relocations (DDRT) of the catalog's events, indexed by ComCat id. DDRT
+    relocates each NCSN event against LDEO's 1984-2021 DD base catalog with its own picks, stations and model;
+    dd_only drops the events it did not relocate (METH = HINV: NCSN's HYPOINVERSE solution passed through), as the
+    Pinnacles comparison does. VER is the NCSN solution version DDRT started from."""
+    rows = [ln.split() for ln in open(path) if ln.strip()]
+    d = pd.DataFrame(rows, columns="yr mo dy hr mi sc lat lon depth ex ey ez mag cusp ver base meth".split())
+    for c in ("lat", "lon", "depth"):
+        d[c] = pd.to_numeric(d[c])
+    d["event"] = "nc" + d.cusp
+    if dd_only:
+        d = d[d.meth != "HINV"]
+    return d.drop_duplicates("event").set_index("event")
+
+
+CATALOGS = ("NCSN", "LDEO", "ours")
+
+
+def catalogs(run_dir=RUN_DIR, work=WORK):
+    """The events in both our dt.cc relocation and LDEO's DD solutions, in three catalogs: NCSN (ComCat), LDEO's
+    real-time DD, ours (dt.cc). Per catalog: lat, lon, depth, and east, north, down (km) from that catalog's own
+    mainshock hypocenter; days after the mainshock and magnitude (ComCat)."""
+    work = Path(work)
+    cat = pd.read_csv(work / "event_catalog.csv")
+    cc = reloc(run_dir, cat).set_index("event")
+    rt = read_ddrt()
+    ev = [e for e in cc.index if e in rt.index]
+    c = cat.set_index("source_id")
+    t0 = pd.Timestamp(c.loc[MAINSHOCK, "time"]).tz_localize(None)
+    days = ((pd.to_datetime(c.loc[ev, "time"]).dt.tz_localize(None) - t0).dt.total_seconds() / 86400).values
+    src = {"NCSN": c.loc[ev, ["latitude", "longitude", "depth"]].values, "LDEO": rt.loc[ev, ["lat", "lon", "depth"]].values,
+           "ours": cc.loc[ev, ["lat", "lon", "depth"]].values}
+    out = {}
+    i = ev.index(MAINSHOCK)
+    for name in CATALOGS:
+        d = pd.DataFrame(np.asarray(src[name], float), columns=["lat", "lon", "depth"])
+        d.insert(0, "event", ev)
+        X = enu(d.lat, d.lon, d.depth, d.lat[i], d.lon[i])
+        X -= X[i]
+        d["east"], d["north"], d["down"] = X.T
+        d["days"], d["magnitude"] = days, c.loc[ev, "magnitude"].values
+        out[name] = d
+    return out
+
+
 # ---------------------------------------------------------------- planes
 def plane_basis(strike, dip):
     """Unit vectors (east, north, down): along strike, down dip, and the upward normal (hanging-wall side)."""
