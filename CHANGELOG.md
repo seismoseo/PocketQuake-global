@@ -5,6 +5,10 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **Fixed: an event without a magnitude no longer stops the focal mechanisms** (PocketQuake 231d5ae,
+  korea-cluster-relocation 2ab468a). SKHASH refused its whole input when one catalog event had a blank magnitude
+  (Redwood Valley: ComCat nc75383741). Such events now get the 0.0 placeholder already used for events missing from
+  the catalog. `examples/redwoodvalley2026.sh apply` now runs through; the mechanisms are those of the reference run.
 - **NCSN regions with a single model.** `--velmodel ncsn:<code>` now also reads an NCSN model without an alternate
   across a fault (e.g. `ncsn:maa`, the Maacama fault region): HYPOINVERSE in single-model mode with the model's
   gradient file, station delays and P-to-S relation (`CRT 1`, `DEL 1`, `PSM 1`, intercept included); HypoDD and SKHASH

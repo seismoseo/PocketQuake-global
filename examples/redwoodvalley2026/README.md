@@ -46,10 +46,11 @@ notebook, through the same functions.
 The bootstrap's time grows steeply with the number of events.
 
 **One event without a magnitude.** ComCat lists one event without a magnitude: nc75383741, 2026-06-25 05:27:52.77
-UTC. The pipeline passes it to SKHASH as a null value, and SKHASH then refuses its whole input ("There are null values
-in datasets"), so the run stops at the focal mechanisms. The reference run finished the remaining steps with that
-magnitude read as 0.0. That is the placeholder the pipeline already uses for events missing from its catalog, and
-SKHASH does not use magnitudes for the mechanisms. The fix belongs in the pipeline (korea-cluster-relocation).
+UTC. The pipeline used to pass it to SKHASH as a null value, and SKHASH then refused its whole input ("There are null
+values in datasets"), so the reference run stopped at the focal mechanisms. It finished the remaining steps with that
+magnitude read as 0.0, the placeholder the pipeline already used for events missing from its catalog; SKHASH does not
+use magnitudes for the mechanisms. The pipeline now does this itself (korea-cluster-relocation 2ab468a), giving SKHASH
+the same input as the reference run, so the example runs through without stopping.
 
 ## The files
 
