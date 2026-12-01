@@ -20,7 +20,12 @@ From the repository root, with the environment and tools of the main README's In
 ```bash
 ./examples/redwoodvalley2026.sh                 # dry run: catalog, NCSN picks, the 28 stations, the plan
 CORES=2 ./examples/redwoodvalley2026.sh apply   # download and the whole chain
+python examples/redwoodvalley2026/check.py      # this run's numbers beside the reference values
+python examples/redwoodvalley2026/figure.py     # the two figures, into work/redwoodvalley2026/
 ```
+
+Or open [`redwoodvalley2026.ipynb`](redwoodvalley2026.ipynb) from this folder: the same numbers and figures in one
+notebook, through the same functions.
 
 **Needs:**
 - a GPU that PyTorch can use;
@@ -53,8 +58,17 @@ SKHASH does not use magnitudes for the mechanisms. The fix belongs in the pipeli
 | [`../redwoodvalley2026.sh`](../redwoodvalley2026.sh) | the run: every setting of the example in one place |
 | `comcat_sequence.csv` (+ `.request.json`) | ComCat's export of 30 Nov 2026, kept unchanged |
 | `moment_tensors.csv` (+ `.request.json`) | the mainshock's solutions with nodal planes: USGS Mww, Mwr, Mwb and NCSN's first motions |
+| `ncsn_mechanisms.csv` (+ `.request.json`) | NCSN's automatic first-motion mechanisms posted in ComCat for the catalog's events |
+| `ldeo_ddrt_sequence.txt` (+ `.request.json`) | LDEO's real-time double-difference relocations of the catalog's events (Waldhauser's DDRT), as copied on 30 Nov 2026 |
+| `usgs_qfaults.geojson` (+ `.request.json`) | the USGS Quaternary fault traces around the sequence (Maacama fault zone) |
+| `redwoodvalley2026.ipynb` | the numbers and figures in one notebook (committed as executed on the reference run) |
 | `redwoodvalley2026_relocated.csv` | **the relocated catalog** of the reference run, one row per ComCat event (columns as for Pinnacles); one dt.cc event (nc75407137) has blank errors because none of its 1,000 bootstrap replicas relocated it |
-| `reference.json` | the reference run's main numbers, as quoted below |
+| `reference.json` | the reference values that `check.py` prints beside a run's own |
+| `check.py` | the numbers of a run (and `--write-catalog`, the relocated catalog): picks against NCSN's analyst picks, located events, locations against NCSN's catalog and LDEO's relocations, mechanisms, which of the mainshock's planes the aftershocks follow, the sequence on that plane, where the planes reach the surface |
+| `geometry.py` | positions from the relocated hypocenter (events matched by HypoDD's event id), plane coordinates, faulting style, Kagan angles, the Maacama traces in a section, moment tensors drawn in map view or in a vertical section |
+| `figure.py` | the two figures: map and section across strike with the mechanisms; the sequence on the fault plane |
+
+Each `.request.json` records where its file came from (URL or query), when it was retrieved, and its SHA-256.
 
 ## Results of the reference run
 
@@ -78,5 +92,29 @@ SKHASH does not use magnitudes for the mechanisms. The fix belongs in the pipeli
     (this run) and 340/46 (LDEO's catalog).
   - Of the three USGS solutions' NNW planes, Mwb's (326/53) has the most aftershocks within 0.5 km of it: 132,
     against 122 for Mwr and 77 for Mww.
-  - Projected up-dip, a plane dipping 41–50° through the hypocenter reaches the surface within about 1.4 km of the
-    mapped Maacama fault trace.
+  - In the section across strike, the aftershocks through the hypocenter line up along Mwb's plane from about 5 to
+    9 km depth. Three groups lie off it: one 4–7 km to the south-west at about 6.5 km depth, a few shallow events
+    above the hypocenter, and the 6 normal and reverse mechanisms, all on the footwall side.
+  - Projected up-dip without bending, Mwb's plane reaches the surface 5.1 km south-west of the hypocenter, about
+    2 km short of the mapped Maacama fault traces (7.1–7.3 km). A plane dipping about 43° would reach them. The
+    sequence is consistent with the Maacama fault zone dipping north-east beneath its creeping trace.
+  - On the plane, the aftershocks are densest at and just below the hypocenter (3.2 times the density of the 1–2 km
+    ring), so no aftershock-free patch outlines the rupture. The first day's aftershocks span 4.1 by 4.7 km
+    (5–95 %), about the diameter of a 10 MPa crack with the mainshock's moment.
+
+![Map and the section across strike, with the mechanisms](../../docs/images/redwoodvalley2026_map_section.png)
+
+**`redwoodvalley2026_map_section.png`.** (a) Map. Blue dots lie within 0.5 km of USGS Mwb's plane through the
+relocated hypocenter, gray ones farther. Vermilion lines: that plane where it would reach the surface (solid) and at
+5 and 10 km depth (dashed). Black lines: where USGS Mwr's and Mww's planes would reach the surface. Thick vermilion
+traces: the Maacama fault zone (USGS Quaternary faults). Beachballs: the reliable mechanisms (lower hemisphere),
+coloured by class; the large dark one is USGS Mww. (b) The true-scale section A–A′ across the strike, with the events
+within 3 km along strike, the mainshock's planes through the hypocenter, and the mechanisms seen from the side (the
+hemisphere behind the section).
+
+![The sequence on USGS Mwb's plane, seen face-on from the hanging wall](../../docs/images/redwoodvalley2026_fault_plane.png)
+
+**`redwoodvalley2026_fault_plane.png`.** The events within 0.5 km of USGS Mwb's plane, seen face-on from the hanging
+wall (along strike to the right is north-west, up is up-dip): (a) all, coloured by time after the mainshock;
+(b) the first week, with its kernel density. Circles: the radius of a circular crack with the USGS Mww moment at 3
+and 10 MPa stress drop, for scale.

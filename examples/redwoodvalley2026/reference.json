@@ -9,21 +9,24 @@
  "picks_S": {
   "pairs": 2037,
   "median_abs_s": 0.03,
-  "within_0p1": 0.857
+  "within_0p1": 0.857,
+  "impulsive_within_0p1": 0.901,
+  "emergent_within_0p1": 0.763
  },
  "located": {
   "events": 381,
   "hypoinverse": 380,
   "hypodd_dtct": 335,
   "hypodd_dtcc": 359,
-  "hypoinverse_median_rms_s": 0.12
+  "hypoinverse_median_rms_s": 0.12,
+  "dtcc_err95_median_m": [
+   15,
+   19,
+   40
+  ]
  },
- "dtcc_bootstrap_err95_median_m": [
-  15,
-  19,
-  40
- ],
- "vs_ncsn_catalog": {
+ "vs_ncsn": {
+  "events": 359,
   "median_offset_east_north_down_km": [
    0.232,
    0.065,
@@ -32,7 +35,7 @@
   "centroid_removed_median_horizontal_m": 227,
   "centroid_removed_median_vertical_m": 299
  },
- "vs_ldeo_realtime_dd": {
+ "vs_ldeo": {
   "events": 359,
   "median_offset_east_north_down_km": [
    -0.078,
@@ -42,7 +45,7 @@
   "centroid_removed_median_horizontal_m": 129,
   "centroid_removed_median_vertical_m": 271
  },
- "mainshock_mechanism": {
+ "mainshock": {
   "skhash": [
    357.7,
    88.4,
@@ -54,32 +57,45 @@
  },
  "mechanisms": {
   "events": 351,
-  "reliable_A_or_B_single": 82,
+  "reliable": 82,
+  "reliable_vs_ncsn_events": 29,
   "reliable_vs_ncsn_median_kagan_deg": 30.2,
   "reliable_by_style": {
    "strike-slip": 58,
    "oblique": 18,
    "normal": 5,
    "reverse": 1
-  }
+  },
+  "reliable_like_mainshock": 44,
+  "reliable_near_fault": 44,
+  "reliable_off_fault": 33
  },
- "aftershock_plane": {
-  "ours_free_fit": [
-   334.0,
-   33.6
-  ],
-  "ldeo_free_fit": [
-   340.2,
-   46.2
-  ],
-  "usgs_plane_with_most_aftershocks_within_0p5km": {
+ "fault_plane": {
+  "aftershocks_within_0p5km": {
    "USGS Mww": 77,
    "USGS Mwr": 122,
    "USGS Mwb": 132
-  }
- },
- "near_fault": {
-  "within_0p5km_of_usgs_mwb": 185,
+  },
+  "guideline": "USGS Mwb",
+  "guideline_sdr": [
+   325.8,
+   52.78,
+   177.9
+  ],
+  "free_fit": [
+   334.0,
+   33.6
+  ],
+  "free_fit_dip_16_84": [
+   27.8,
+   40.0
+  ],
+  "free_fit_angle_to_deg": {
+   "USGS Mww": 52.3,
+   "USGS Mwr": 27.4,
+   "USGS Mwb": 20.0
+  },
+  "near_fault_events": 185,
   "extent_5_95_km": {
    "along": [
     -3.85,
@@ -90,6 +106,34 @@
     2.54
    ]
   },
+  "first_day_extent_5_95_km": {
+   "along": [
+    -3.37,
+    0.77
+   ],
+   "downdip": [
+    -2.46,
+    2.21
+   ]
+  },
   "density_within_1km_vs_ring": 3.24
+ },
+ "maacama": {
+  "section_toward_deg": 55.8,
+  "hypocenter_depth_km": 6.71,
+  "trace_crossings_km": [
+   -7.25,
+   -7.05
+  ],
+  "plane_reaches_surface_km": {
+   "USGS Mww": -0.49,
+   "USGS Mwr": -3.75,
+   "USGS Mwb": -5.1,
+   "NCSN first motions": -7.79
+  },
+  "dip_to_reach_traces_deg": [
+   42.8,
+   43.6
+  ]
  }
 }

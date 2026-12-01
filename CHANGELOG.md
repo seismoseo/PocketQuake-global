@@ -13,6 +13,15 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 - `examples/redwoodvalley2026/`: the 2026 Redwood Valley sequence (381 events, Mw 5.59, NCSN's single Maacama model),
   with its relocated catalog and reference values. Known issue noted there: a ComCat event without a magnitude stops
   SKHASH (the fix belongs in the pipeline).
+- `examples/redwoodvalley2026/` gains `check.py`, `geometry.py`, `figure.py` and the notebook
+  `redwoodvalley2026.ipynb`, as for the other examples:
+  - which of the mainshock's NNW planes the aftershocks follow (USGS Mwb's, 53° NE);
+  - a map and the section across strike with the reliable mechanisms (map view and seen from the side);
+  - the sequence on that plane;
+  - where the planes reach the surface beside the mapped Maacama traces.
+
+  Added inputs: NCSN's automatic mechanisms, LDEO's real-time relocations and the USGS Quaternary fault traces, each
+  with its `.request.json`. Relocations are matched to the catalog by HypoDD's event id, not by origin time.
 - **Relocated catalogs to download.** `examples/pinnacles2026/pinnacles2026_relocated.csv` and
   `examples/manhattanbeach2026/manhattanbeach2026_relocated.csv` hold the reference runs' locations, one row per
   ComCat event: ComCat's solution, HYPOINVERSE's, and HypoDD's dt.ct and dt.cc relocations with bootstrap 95 %
