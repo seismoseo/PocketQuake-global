@@ -235,6 +235,12 @@ to it.*
 along its own plane, and the planes cross in an X. On the 2-day catalog this split holds only with the burst; the
 example's README gives the test, its result on each catalog, and its limits.*
 
+## Example: the 2026 Ocotillo sequence
+
+A small Southern California sequence with two ML 3.6 events. Snapshot A used the Manhattan Beach SCEDC configuration and relocated 25 of 26 events with HypoDD dt.cc. The 23 waveform-linked events in the two bursts show a December aftershock centroid about 0.27 km deeper than November's. December aftershocks favor the NE-striking 40° nodal plane. [Example and run instructions](examples/ocotillo2026/README.md) · [Executed notebook](examples/ocotillo2026/ocotillo2026.ipynb) · [Relocated catalog](examples/ocotillo2026/ocotillo2026_relocated.csv)
+
+![The two Ocotillo bursts in map and depth sections](docs/images/ocotillo2026.png)
+
 ## Use
 
 The examples are thin wrappers around `python -m pqglobal.run`. The San Ramon validation:

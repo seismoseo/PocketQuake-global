@@ -1,25 +1,25 @@
 # Examples
 
-Three Californian earthquake sequences of 2026, each run end to end with PocketQuake-global, and one validation. Each
+Four Californian earthquake sequences of 2026, each run end to end with PocketQuake-global, and one validation. Each
 example page has an **interactive 3-D view** of the relocated sequence that you can rotate and zoom. Each
 example comes with a script that holds every setting, its frozen inputs, the reference values of its run, a check
 script, figures, an executed notebook, and **its relocated catalog as one CSV that you can download without running
 anything**.
 
-| | [Pinnacles](pinnacles2026.md) | [Manhattan Beach](manhattanbeach2026.md) | [Redwood Valley](redwoodvalley2026.md) |
-|---|---|---|---|
-| role | the benchmark | a one-sided network; a growing sequence | a long sequence; a single-model region |
-| mainshock | Mw 4.98, 20 Nov 2026 | Mw 5.01, 28 Nov 2026 | Mw 5.59, 24 Jun 2026 |
-| setting | creeping San Andreas fault | thrust under the sea, offshore Los Angeles | strike-slip beside the creeping Maacama fault |
-| events | 176 | 165 (three snapshots, `--augment`) | 381 over five months |
-| data centre | NCEDC | SCEDC | NCEDC |
-| velocity model | NCSN, two models across the fault (`ncsn:gab`) | SCSN's Hadley-Kanamori (CSV) | NCSN, one model (`ncsn:maa`) |
-| stations | 42 | 89, all on land | 28 |
-| P picks within 0.1 s of the analysts | 94 % | 83 % | 93 % |
-| relocated with cross-correlation | 172 of 176 | 159 of 165 | 359 of 381 |
-| median 95 % error (dt.cc; east, north, depth) | 9, 8, 21 m | 81, 65, 92 m | 15, 19, 40 m |
-| checked against | LDEO's real-time DD catalog, the fault trace | SCSN's catalog, USGS moment tensors | LDEO's real-time DD catalog, mapped fault traces |
-| relocated catalog | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/pinnacles2026/pinnacles2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/manhattanbeach2026/manhattanbeach2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/redwoodvalley2026/redwoodvalley2026_relocated.csv) |
+| | [Pinnacles](pinnacles2026.md) | [Manhattan Beach](manhattanbeach2026.md) | [Redwood Valley](redwoodvalley2026.md) | [Ocotillo](ocotillo2026.md) |
+|---|---|---|---| --- |
+| role | the benchmark | a one-sided network; a growing sequence | a long sequence; a single-model region | two nearby ML 3.6 bursts |
+| mainshock | Mw 4.98, 20 Nov 2026 | Mw 5.01, 28 Nov 2026 | Mw 5.59, 24 Jun 2026 | ML 3.64, 1 Dec 2026 |
+| setting | creeping San Andreas fault | thrust under the sea, offshore Los Angeles | strike-slip beside the creeping Maacama fault | near the Coyote Mountain section of the Elsinore fault |
+| events | 176 | 165 (three snapshots, `--augment`) | 381 over five months | 26 |
+| data centre | NCEDC | SCEDC | NCEDC | SCEDC |
+| velocity model | NCSN, two models across the fault (`ncsn:gab`) | SCSN's Hadley-Kanamori (CSV) | NCSN, one model (`ncsn:maa`) | SCSN's Hadley–Kanamori (CSV) |
+| stations | 42 | 89, all on land | 28 | 32 |
+| P picks within 0.1 s of the analysts | 94 % | 83 % | 93 % | 97 % |
+| relocated with cross-correlation | 172 of 176 | 159 of 165 | 359 of 381 | 25 of 26 (24 waveform-linked) |
+| median 95 % error (dt.cc; east, north, depth) | 9, 8, 21 m | 81, 65, 92 m | 15, 19, 40 m | 6, 6, 18 m |
+| checked against | LDEO's real-time DD catalog, the fault trace | SCSN's catalog, USGS moment tensors | LDEO's real-time DD catalog, mapped fault traces | SCSN's catalog and first motions, mapped traces |
+| relocated catalog | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/pinnacles2026/pinnacles2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/manhattanbeach2026/manhattanbeach2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/redwoodvalley2026/redwoodvalley2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/ocotillo2026/ocotillo2026_relocated.csv) |
 
 The error bars depend on the network around the sequence: they are smallest where stations surround it (Pinnacles)
 and largest where every station lies on one side (Manhattan Beach).
