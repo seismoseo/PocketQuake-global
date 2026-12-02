@@ -46,13 +46,14 @@ EXAMPLES = {
         traces=("usgs_qfaults.geojson", "Maacama fault traces (USGS)"),
         camera=dict(x=1.03, y=-1.61, z=0.45)),        # from the SSE, along strike: the dips
     "ocotillo2026": dict(
-        title="Ocotillo 2026: 25 relocated events in two bursts",
+        title="Ocotillo 2026: waveform-linked core of the two bursts",
+        core_start="2026-11-26",
         mainshock="ci41584152",
         second_reference="ci41580392",
-        before_label="Earlier events",
+        before_label="November followers and precursor",
         min_plane_half_km=0.45,
-        planes={"SCSN first-motion plane (130/89)": (130, 89),
-                "SCSN first-motion plane (40/89)": (40, 89)},
+        planes={"SCSN NE–SW candidate (40/89)": (40, 89),
+                "SCSN NW–SE candidate (130/89)": (130, 89)},
         traces=None,
         camera=dict(x=1.40, y=-1.42, z=0.65)),
 }
@@ -120,6 +121,12 @@ def view(name, cfg):
     rel = df[df.dtcc_latitude.notna()].copy()
     rel["x"], rel["y"] = enu(rel.dtcc_latitude, rel.dtcc_longitude, lat0, lon0)
     rel["z"], rel["h"] = rel.dtcc_depth_km, hours[rel.index]
+    peripheral = rel.iloc[:0]
+    core_start = cfg.get("core_start")
+    if core_start:
+        start = pd.Timestamp(core_start, tz="UTC")
+        mask = (rel.t >= start) & ((rel.dtcc_p_observations + rel.dtcc_s_observations) > 0)
+        peripheral, rel = rel[~mask], rel[mask]
     cat = df.copy()
     cat["x"], cat["y"] = enu(cat.comcat_latitude, cat.comcat_longitude, lat0, lon0)
     cat["z"] = cat.comcat_depth_km
@@ -135,7 +142,12 @@ def view(name, cfg):
                                visible="legendonly", marker=dict(size=size(cat.magnitude) * 0.8, color="rgba(120,120,120,0.55)",
                                                                  line=dict(width=0)),
                                text=hover(cat, False), hovertemplate="%{text}<extra>ComCat</extra>"))
-    # relocated: foreshocks, aftershocks colored by log time, the mainshock
+    if not peripheral.empty:
+        fig.add_trace(go.Scatter3d(x=peripheral.x, y=peripheral.y, z=peripheral.z, mode="markers",
+                                   name="Other relocated events", visible="legendonly",
+                                   marker=dict(size=size(peripheral.magnitude), color="gray"),
+                                   text=hover(peripheral, True), hovertemplate="%{text}<extra>Other relocated</extra>"))
+    # Earlier events, aftershocks colored by log time, and the reference earthquakes.
     second = cfg.get("second_reference")
     fo = rel[(rel.h < 0) & ~rel.event.isin([cfg["mainshock"], second])]
     af = rel[(rel.h > 0)]
@@ -160,6 +172,13 @@ def view(name, cfg):
         fig.add_trace(go.Scatter3d(x=prior.x, y=prior.y, z=prior.z, mode="markers", name="Nov 26 reference, ML 3.61",
                                    marker=dict(size=10, color=FORE, symbol="diamond", line=dict(width=1, color="black")),
                                    text=hover(prior, True), hovertemplate="%{text}<extra>November reference</extra>"))
+    if core_start:
+        centers = [group[["x", "y", "z"]].mean() for group in (fo[fo.t > prior.t.iloc[0]], af)]
+        x, y, z = np.array(centers).T
+        fig.add_trace(go.Scatter3d(x=x, y=y, z=z, mode="markers+lines", name="Aftershock centroids",
+                                   marker=dict(size=6, symbol="cross", color=["#E69F00", "#0072B2"]),
+                                   line=dict(color="gray", width=2), text=["November", "December"],
+                                   hovertemplate="%{text} centroid<extra></extra>"))
     # The candidate planes through the relocated reference hypocenter.
     d = np.sqrt((af.x - msr.x) ** 2 + (af.y - msr.y) ** 2 + (af.z - msr.z) ** 2)
     half = float(max(cfg.get("min_plane_half_km", 1.5), np.percentile(d, 85)))

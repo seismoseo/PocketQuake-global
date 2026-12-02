@@ -18,6 +18,12 @@ Use the installed PocketQuake-global environment and its recursive submodules. T
 python examples/ocotillo2026/check.py --frozen
 ~~~
 
+## Relocated core
+
+![Map and true-scale sections of the two waveform-linked bursts](figures/core_geometry.png)
+
+The relocated close-up shows 23 waveform-linked events from November 26 onward. The catalog-only outlier and the earlier event remain in the full comparison. In dt.cc the December aftershock centroid is 0.11 km north-northeast and 0.27 km deeper than November's. The depth difference stays 0.27–0.30 km across the controls. The bootstrap interval is 0.256–0.286 km for these fixed sets of 13 and seven aftershocks. [Full catalog comparison](figures/relocation.png) · [Centroid and plane measurements](geometry_summary.json) · [Interactive view](../../docs/interactive/ocotillo2026_3d.html)
+
 ## Results
 
 | Quantity | Snapshot A |
@@ -32,8 +38,12 @@ python examples/ocotillo2026/check.py --frozen
 
 The ML 3.6 events are 111 m apart in dt.cc (95% bootstrap interval 36–177 m), with epicenters within 80 m across the phase and station distance controls. Their depth ordering changes with phase selection. Their quality A SKHASH mechanisms differ by a 12.4° Kagan angle. ComCat supplies automatic first-motion solutions and no waveform moment tensors for this window. [Anatomy values](anatomy.json) · [SKHASH mechanisms](skhash_mechanisms.csv) · [SCSN first motions](scsn_first_motions.csv)
 
-Seven December aftershocks lie within 0.52 km of the reference hypocenter. Their median distances to the SCSN planes are 162 m for 130° and 32 m for 40°. The closer 40° plane makes a large angle with the nearest mapped trace of the Elsinore fault, and the mapped fault assignment remains unresolved. The Manhattan Beach expansion test gives no evidence of growth in either burst. [Fault-plane results](fault_plane.json) · [USGS Coyote Mountain record](https://earthquake.usgs.gov/static/lfs/nshm/qfaults/Reports/126f.pdf)
+Seven December aftershocks lie within 0.52 km of the reference hypocenter. Their free orthogonal plane strikes 24° and dips 89°, with considerable uncertainty from resampling the seven events. Median distances to the SCSN planes are 32 m for 40° and 162 m for 130°. The independent SKHASH solution also favors its NE-striking plane, at 50°/83°. Left-lateral slip on a steep NE cross-fault is geometrically plausible beside the right-lateral Coyote Mountain section of the Elsinore fault, with the connection and mapped assignment unresolved. The Manhattan Beach expansion test gives no evidence of growth in either burst. [Plane comparison](figures/plane_evidence.png) · [Fault-plane results](fault_plane.json) · [USGS Coyote Mountain record](https://earthquake.usgs.gov/static/lfs/nshm/qfaults/Reports/126f.pdf)
+
+The focal mechanism plate shows all 17 quality A/B single SKHASH solutions in the waveform-linked core, in lower-hemisphere map and far-hemisphere section views. [Beachballs](figures/core_mechanisms.png) · [Event labels and solutions](core_mechanisms.csv)
 
 A fixed-model HYPOINVERSE control gives median offsets from ComCat of +0.91 km with SCSN picks at equal P and S weights at all SCSN stations, and −0.05 km with one-quarter relative S weight. [Depth controls](depth_controls.csv)
 
 The downloadable CSV includes all 26 events. Rows without a solution in a branch have blank location columns for that branch. The two extra dt.cc columns are the P and S waveform observation counts. [CSV column conventions](../../docs/outputs.md#a-relocated-catalog-in-one-file) · [Frozen ComCat query and hash](comcat_sequence.request.json)
+
+Regenerate the core figures from the archived snapshot with `python examples/ocotillo2026/geometry.py`. Add `--pdf` for vector copies.
