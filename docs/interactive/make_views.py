@@ -2,13 +2,13 @@
 
     python docs/interactive/make_views.py          # writes docs/interactive/<example>_3d.html
 
-Reads only files committed with the examples: the relocated catalog (<example>_relocated.csv), the moment-tensor
+Reads only files committed with the examples: the relocated catalog (<example>_relocated.csv), the available mechanism
 planes and the mapped fault traces. Each view shows, at true scale, in km east and north of ComCat's mainshock
 epicenter and in depth below sea level:
   - the events relocated with cross-correlation (HypoDD dt.cc), colored by time after the mainshock, sized by
     magnitude, with their bootstrap 95 % errors on hover; foreshocks in orange; the mainshock as a diamond;
   - the same events where ComCat puts them (hidden at first; click the legend to show them);
-  - the mainshock's moment-tensor planes through the relocated hypocenter, as translucent rectangles;
+  - the reference event's nodal planes through the relocated hypocenter, as translucent rectangles;
   - the mapped fault traces at the surface (Pinnacles, Redwood Valley).
 The pages embed the HTML in an iframe; plotly.js comes from its CDN.
 """
@@ -45,6 +45,16 @@ EXAMPLES = {
         planes="nnw",                                                # the NNW planes of USGS Mwb and Mww
         traces=("usgs_qfaults.geojson", "Maacama fault traces (USGS)"),
         camera=dict(x=1.03, y=-1.61, z=0.45)),        # from the SSE, along strike: the dips
+    "ocotillo2026": dict(
+        title="Ocotillo 2026: 25 relocated events in two bursts",
+        mainshock="ci41584152",
+        second_reference="ci41580392",
+        before_label="Earlier events",
+        min_plane_half_km=0.45,
+        planes={"SCSN first-motion plane (130/89)": (130, 89),
+                "SCSN first-motion plane (40/89)": (40, 89)},
+        traces=None,
+        camera=dict(x=1.40, y=-1.42, z=0.65)),
 }
 PLANE_COLORS = ["#009E73", "#CC79A7"]
 FORE, MAIN = "#E69F00", "#D55E00"
@@ -126,10 +136,11 @@ def view(name, cfg):
                                                                  line=dict(width=0)),
                                text=hover(cat, False), hovertemplate="%{text}<extra>ComCat</extra>"))
     # relocated: foreshocks, aftershocks colored by log time, the mainshock
-    fo = rel[(rel.h < 0) & (rel.event != cfg["mainshock"])]
+    second = cfg.get("second_reference")
+    fo = rel[(rel.h < 0) & ~rel.event.isin([cfg["mainshock"], second])]
     af = rel[(rel.h > 0)]
     if len(fo):
-        fig.add_trace(go.Scatter3d(x=fo.x, y=fo.y, z=fo.z, mode="markers", name=f"Foreshocks ({len(fo)})",
+        fig.add_trace(go.Scatter3d(x=fo.x, y=fo.y, z=fo.z, mode="markers", name=f"{cfg.get('before_label', 'Foreshocks')} ({len(fo)})",
                                    marker=dict(size=size(fo.magnitude), color=FORE, line=dict(width=0.5, color="black")),
                                    text=hover(fo, True), hovertemplate="%{text}<extra>relocated</extra>"))
     tick_h = [h for h in (0.1, 1, 10, 100, 1000) if h <= af.h.max() * 1.5]
@@ -144,9 +155,14 @@ def view(name, cfg):
     fig.add_trace(go.Scatter3d(x=[msr.x], y=[msr.y], z=[msr.z], mode="markers", name=f"Mainshock, M {msr.magnitude:g}",
                                marker=dict(size=11, color=MAIN, symbol="diamond", line=dict(width=1, color="black")),
                                text=hover(rel[rel.event == cfg["mainshock"]], True), hovertemplate="%{text}<extra>mainshock</extra>"))
-    # the moment-tensor planes through the relocated hypocenter, sized to the cloud
+    if second:
+        prior = rel[rel.event == second]
+        fig.add_trace(go.Scatter3d(x=prior.x, y=prior.y, z=prior.z, mode="markers", name="Nov 26 reference, ML 3.61",
+                                   marker=dict(size=10, color=FORE, symbol="diamond", line=dict(width=1, color="black")),
+                                   text=hover(prior, True), hovertemplate="%{text}<extra>November reference</extra>"))
+    # The candidate planes through the relocated reference hypocenter.
     d = np.sqrt((af.x - msr.x) ** 2 + (af.y - msr.y) ** 2 + (af.z - msr.z) ** 2)
-    half = float(max(1.5, np.percentile(d, 85)))
+    half = float(max(cfg.get("min_plane_half_km", 1.5), np.percentile(d, 85)))
     for (pname, (st, dp)), col in zip(planes_of(name, cfg["planes"]).items(), PLANE_COLORS):
         fig.add_trace(plane_mesh(st, dp, (msr.x, msr.y, msr.z), half, min(half, 0.95 * msr.z / max(np.sin(np.radians(dp)), 0.1)),
                                  pname, col))

@@ -1,0 +1,551 @@
+{
+  "anchor_time_difference_days": 5.647398032407407,
+  "geometry": {
+    "comcat": {
+      "east_north_down_km": [
+        0.07751208544623055,
+        -0.14900129999988976,
+        -0.3800000000000008
+      ],
+      "horizontal_km": 0.16795687182095556,
+      "separation_km": 0.41546300772978756,
+      "november_after_n": 14,
+      "december_after_n": 7,
+      "aftershock_centroid_separation_km": 0.4107936139499774,
+      "december_to_nearest_november_aftershock_median_km": 0.2812477842990201
+    },
+    "dtct": {
+      "east_north_down_km": [
+        0.01447514848634704,
+        -0.06649461000040599,
+        -0.006000000000000227
+      ],
+      "horizontal_km": 0.06805191461529857,
+      "separation_km": 0.0683159065138412,
+      "november_after_n": 13,
+      "december_after_n": 7,
+      "aftershock_centroid_separation_km": 0.24720728516570406,
+      "december_to_nearest_november_aftershock_median_km": 0.15423639046218943
+    },
+    "dtcc": {
+      "east_north_down_km": [
+        0.0190511631697442,
+        -0.038028690000377535,
+        0.10200000000000031
+      ],
+      "horizontal_km": 0.042533846302268884,
+      "separation_km": 0.11051302222482695,
+      "november_after_n": 14,
+      "december_after_n": 7,
+      "aftershock_centroid_separation_km": 0.4033725640050764,
+      "december_to_nearest_november_aftershock_median_km": 0.15477216517692213,
+      "november_without_cc_links": [
+        "ci41584120"
+      ],
+      "aftershock_centroid_separation_nov_cc_only_km": 0.2920869838594754
+    }
+  },
+  "burst_stats": {
+    "November": {
+      "comcat": {
+        "expansion": {
+          "n": 14,
+          "rho": 0.3626373626373627,
+          "p": 0.20256454381724162,
+          "n_per_third": 4,
+          "verdict": "none",
+          "p90_first_km": 1.2051954657740922,
+          "p90_last_km": 2.6429949163382647,
+          "change_95pct_km": [
+            -0.493247467796442,
+            2.1567956323302355
+          ]
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 6,
+            "median_km": 1.089390731875676,
+            "p90_km": 1.5028626095671607
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 1,
+            "median_km": 1.4792951009908963,
+            "p90_km": 1.4792951009908963
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 3,
+            "median_km": 1.6310217189820333,
+            "p90_km": 2.3126083582830077
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          },
+          {
+            "window_hours": "24+",
+            "n": 4,
+            "median_km": 1.0661884642877473,
+            "p90_km": 2.6429949163382647
+          }
+        ],
+        "median_radius_km": 1.1960431217459868
+      },
+      "dtct": {
+        "expansion": {
+          "n": 13,
+          "rho": -0.08241758241758242,
+          "p": 0.788950927847518,
+          "n_per_third": 4,
+          "verdict": "none",
+          "p90_first_km": 0.3339606654014644,
+          "p90_last_km": 0.37565867406813813,
+          "change_95pct_km": [
+            -0.20281903111056862,
+            0.2567882205731853
+          ]
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 6,
+            "median_km": 0.17732512239346881,
+            "p90_km": 0.3050226693555238
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 1,
+            "median_km": 0.13320462467864022,
+            "p90_km": 0.13320462467864022
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 3,
+            "median_km": 0.3268634778381699,
+            "p90_km": 0.4315289725463817
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          },
+          {
+            "window_hours": "24+",
+            "n": 3,
+            "median_km": 0.1519359589969812,
+            "p90_km": 0.1777790096973531
+          }
+        ],
+        "median_radius_km": 0.1519359589969812
+      },
+      "dtcc": {
+        "expansion": {
+          "n": 14,
+          "rho": 0.4593406593406593,
+          "p": 0.09846837616829027,
+          "n_per_third": 4,
+          "verdict": "none",
+          "p90_first_km": 0.14005825377869058,
+          "p90_last_km": 2.4822796663001165,
+          "change_95pct_km": [
+            0.019698184361607737,
+            3.3534970355107707
+          ]
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 6,
+            "median_km": 0.11656788427928262,
+            "p90_km": 0.13370478358707685
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 1,
+            "median_km": 0.1160150438006018,
+            "p90_km": 0.1160150438006018
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 3,
+            "median_km": 0.22349653417244372,
+            "p90_km": 0.2302204418767989
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          },
+          {
+            "window_hours": "24+",
+            "n": 4,
+            "median_km": 0.17326705654106964,
+            "p90_km": 2.4822796663001165
+          }
+        ],
+        "median_radius_km": 0.12202584583070691,
+        "expansion_cc_linked_only": {
+          "n": 13,
+          "rho": 0.32417582417582413,
+          "p": 0.2798818688931399,
+          "n_per_third": 4,
+          "verdict": "none",
+          "p90_first_km": 0.14005825377869058,
+          "p90_last_km": 0.21514197310088598,
+          "change_95pct_km": [
+            0.020909054219812873,
+            0.11472890236901395
+          ]
+        }
+      }
+    },
+    "December": {
+      "comcat": {
+        "expansion": {
+          "n": 7,
+          "rho": 0.6785714285714287,
+          "p": 0.0937502539598313,
+          "n_per_third": 2,
+          "verdict": "none",
+          "p90_first_km": 0.8723476506815435,
+          "p90_last_km": 1.684278565464976,
+          "change_95pct_km": [
+            -0.02298420030994275,
+            1.200339430713745
+          ],
+          "p_exact": 0.10952380952380952
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 3,
+            "median_km": 0.7356569916554576,
+            "p90_km": 0.8716171341591208
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 2,
+            "median_km": 1.0422320084176562,
+            "p90_km": 1.397033864047313
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 1,
+            "median_km": 0.8826229694750938,
+            "p90_km": 0.8826229694750938
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 1,
+            "median_km": 1.7733514094638516,
+            "p90_km": 1.7733514094638516
+          },
+          {
+            "window_hours": "24+",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          }
+        ],
+        "median_radius_km": 0.8826229694750938
+      },
+      "dtct": {
+        "expansion": {
+          "n": 7,
+          "rho": -0.14285714285714288,
+          "p": 0.7599453002180929,
+          "n_per_third": 2,
+          "verdict": "none",
+          "p90_first_km": 0.5369588816191807,
+          "p90_last_km": 0.36657464239704934,
+          "change_95pct_km": [
+            -0.4263994006864658,
+            0.1493385129702529
+          ],
+          "p_exact": 0.7825396825396825
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 3,
+            "median_km": 0.24204130068912927,
+            "p90_km": 0.5041902615158417
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 2,
+            "median_km": 0.39138032655271815,
+            "p90_km": 0.4269746541436288
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 1,
+            "median_km": 0.3913798136593822,
+            "p90_km": 0.3913798136593822
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 1,
+            "median_km": 0.14332810103605392,
+            "p90_km": 0.14332810103605392
+          },
+          {
+            "window_hours": "24+",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          }
+        ],
+        "median_radius_km": 0.3468874170640799
+      },
+      "dtcc": {
+        "expansion": {
+          "n": 7,
+          "rho": 0.03571428571428572,
+          "p": 0.9394082054712856,
+          "n_per_third": 2,
+          "verdict": "none",
+          "p90_first_km": 0.481731742101142,
+          "p90_last_km": 0.2380278613952006,
+          "change_95pct_km": [
+            -0.35143790451590623,
+            0.10142650025077635
+          ],
+          "p_exact": 0.9634920634920635
+        },
+        "windows": [
+          {
+            "window_hours": "0\u20131",
+            "n": 3,
+            "median_km": 0.14440730906108631,
+            "p90_km": 0.4442512495411358
+          },
+          {
+            "window_hours": "1\u20133",
+            "n": 2,
+            "median_km": 0.2997368882849998,
+            "p90_km": 0.30756132383639867
+          },
+          {
+            "window_hours": "3\u20136",
+            "n": 1,
+            "median_km": 0.24583380931186266,
+            "p90_km": 0.24583380931186266
+          },
+          {
+            "window_hours": "6\u201324",
+            "n": 1,
+            "median_km": 0.16777433014524196,
+            "p90_km": 0.16777433014524196
+          },
+          {
+            "window_hours": "24+",
+            "n": 0,
+            "median_km": null,
+            "p90_km": null
+          }
+        ],
+        "median_radius_km": 0.24583380931186266,
+        "expansion_cc_linked_only": {
+          "n": 7,
+          "rho": 0.03571428571428572,
+          "p": 0.9394082054712856,
+          "n_per_third": 2,
+          "verdict": "none",
+          "p90_first_km": 0.481731742101142,
+          "p90_last_km": 0.2380278613952006,
+          "change_95pct_km": [
+            -0.35143790451590623,
+            0.10142650025077635
+          ],
+          "p_exact": 0.9634920634920635
+        }
+      }
+    }
+  },
+  "events_before_anchors": {
+    "November": [
+      {
+        "event": "ci41580376",
+        "magnitude": 1.35,
+        "minutes_before": 33.23,
+        "distance_km": 0.053503454822915415,
+        "cc_observations": 509
+      }
+    ],
+    "December": [
+      {
+        "event": "ci41584120",
+        "magnitude": 1.34,
+        "minutes_before": 254.53716666666665,
+        "distance_km": 3.5226754994173457,
+        "cc_observations": 0
+      }
+    ]
+  },
+  "rj_parameters": {
+    "a": -1.67,
+    "b": 0.91,
+    "p": 1.08,
+    "c": 0.05
+  },
+  "anchor_pair_bootstrap": {
+    "dtct": {
+      "n": 1000,
+      "separation_95pct_km": [
+        0.05590725127560154,
+        0.09787806658866047
+      ],
+      "east_north_down_95pct_km": [
+        [
+          -0.0031175000000000174,
+          0.03190250000000001
+        ],
+        [
+          -0.08170500000000003,
+          -0.04968750000000003
+        ],
+        [
+          -0.06792250000000001,
+          0.048602499999999986
+        ]
+      ]
+    },
+    "dtcc": {
+      "n": 1000,
+      "separation_95pct_km": [
+        0.035551791504267564,
+        0.1770506719520797
+      ],
+      "east_north_down_95pct_km": [
+        [
+          -0.03131500000000001,
+          0.031200000000000006
+        ],
+        [
+          -0.058407499999999994,
+          -0.0100975
+        ],
+        [
+          -0.012225000000000001,
+          0.17261749999999995
+        ]
+      ]
+    }
+  },
+  "dtcc_direct_links": {
+    "P": {
+      "n": 30,
+      "median_weight": 0.995315
+    },
+    "S": {
+      "n": 30,
+      "median_weight": 0.9715400000000001
+    }
+  },
+  "anchor_pair_controls": {
+    "P_only": {
+      "east_north_down_km": [
+        0.0007471044374827152,
+        0.017012834999711485,
+        -0.3049999999999997
+      ],
+      "horizontal_km": 0.01702923133226848,
+      "separation_km": 0.3054750312542217
+    },
+    "within_30km": {
+      "east_north_down_km": [
+        0.009899133804277038,
+        -0.03413686499993229,
+        0.17099999999999937
+      ],
+      "horizontal_km": 0.03554319065726349,
+      "separation_km": 0.17465485507737358
+    },
+    "P_within_30km": {
+      "east_north_down_km": [
+        -0.06994765301157538,
+        -0.03847347000004464,
+        -0.13400000000000034
+      ],
+      "horizontal_km": 0.07983033292973346,
+      "separation_km": 0.15597718440743882
+    }
+  },
+  "productivity": {
+    "November equal span": {
+      "anchor": "ci41580392",
+      "window_hours": 11.973283333333333,
+      "catalog_events": 10,
+      "counts": [
+        {
+          "min_magnitude": 2.5,
+          "observed": 2,
+          "expected": 0.6063028044750728,
+          "ratio": 3.298681756439454,
+          "poisson_p_at_least_observed": 0.12398114208100175
+        },
+        {
+          "min_magnitude": 3,
+          "observed": 0,
+          "expected": 0.2126618448523292,
+          "ratio": 0.0,
+          "poisson_p_at_least_observed": 1.0
+        },
+        {
+          "min_magnitude": 3.5,
+          "observed": 0,
+          "expected": 0.07459154060016472,
+          "ratio": 0.0,
+          "poisson_p_at_least_observed": 1.0
+        }
+      ],
+      "largest": {
+        "event": "ci41580416",
+        "magnitude": 2.8,
+        "time_utc": "2026-11-26T07:23:22.200000+00:00",
+        "delta_m": 0.81
+      }
+    },
+    "December": {
+      "anchor": "ci41584152",
+      "window_hours": 11.973283333333333,
+      "catalog_events": 7,
+      "counts": [
+        {
+          "min_magnitude": 2.5,
+          "observed": 1,
+          "expected": 0.645638733744583,
+          "ratio": 1.5488537904164894,
+          "poisson_p_at_least_observed": 0.4756724705602319
+        },
+        {
+          "min_magnitude": 3,
+          "observed": 0,
+          "expected": 0.22645899575727568,
+          "ratio": 0.0,
+          "poisson_p_at_least_observed": 1.0
+        },
+        {
+          "min_magnitude": 3.5,
+          "observed": 0,
+          "expected": 0.0794309171352811,
+          "ratio": 0.0,
+          "poisson_p_at_least_observed": 1.0
+        }
+      ],
+      "largest": {
+        "event": "ci41584216",
+        "magnitude": 2.72,
+        "time_utc": "2026-12-01T23:59:37.390000+00:00",
+        "delta_m": 0.9199999999999999
+      }
+    }
+  }
+}

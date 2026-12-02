@@ -69,6 +69,7 @@ nav:
       - Pinnacles 2026 (benchmark): examples/pinnacles2026.md
       - Manhattan Beach 2026: examples/manhattanbeach2026.md
       - Redwood Valley 2026: examples/redwoodvalley2026.md
+      - Ocotillo 2026: examples/ocotillo2026.md
       - San Ramon 2015 (validation): examples/sanramon2015.md
   - Reference:
       - Known limitations: limitations.md
