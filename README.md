@@ -17,8 +17,8 @@ centres through ObsPy instead of the Korean KMA portal. It needs no NECIS accoun
 automation.
 
 ```
-USGS ComCat catalog (UTC)
-  → the seismic network's own picks for those events        FDSN event service (e.g. NCEDC)
+USGS ComCat catalog, or an FDSN event service's text export (UTC)
+  → the seismic network's own picks for those events        FDSN event service (e.g. NCEDC, SED)
   → the stations it picked, within a radius, that have a
     three-component sensor recording at >= 100 samples/s    FDSN station service
   → event waveforms, origin -240 s .. +360 s, rotated Z/N/E  FDSN dataselect
@@ -33,7 +33,9 @@ global settings.
 end ([Benchmark](#benchmark-the-2026-pinnacles-sequence)). A second example from Southern California
 (SCEDC): the November 2026 Manhattan Beach sequence, an offshore thrust recorded from one side
 ([Second example](#second-example-the-2026-manhattan-beach-sequence)). Also validated on the 30 largest
-events of the 2015 San Ramon swarm ([Validation](#validation-san-ramon-2015)).
+events of the 2015 San Ramon swarm ([Validation](#validation-san-ramon-2015)). Outside California: the
+October 2026 swarm at Les Diablerets in the Swiss Alps, with SED's catalog and picks and EIDA data
+([Outside California](#outside-california-the-2026-les-diablerets-swarm-switzerland)).
 
 ## Install
 
@@ -235,9 +237,52 @@ to it.*
 along its own plane, and the planes cross in an X. On the 2-day catalog this split holds only with the burst; the
 example's README gives the test, its result on each catalog, and its limits.*
 
+## Outside California: the 2026 Les Diablerets swarm (Switzerland)
+
+The 47 earthquakes of the Swiss Seismological Service (SED) within 3 km of a swarm near Les Diablerets in the western
+Swiss Alps, from 1 September 2026 (M −0.20 to 3.54; the largest an MLhc 3.54 on 22 October 2026). No data come from a
+US data centre:
+- the catalog is SED's, in the text format of its FDSN event service;
+- the picks are SED's manual picks;
+- the stations and waveforms come from each network's own EIDA data centre (ETH, RESIF, INGV), through
+  `--data-service eida-routing`.
+
+The locations use the minimum 1-D P model of Bagagli et al. (2025) for the Alps, with Vp/Vs 1.68 measured from SED's
+picks. The stations stand 0.37 to 4.35 km above sea level, and HYPOINVERSE, HypoDD and SKHASH put every station on
+the model's surface, so the surface is set at their median elevation, 1.2 km above sea level. SED published no focal
+mechanism for the ML 3.54, so the events' arrangement and this run's mechanisms are the evidence for the fault plane.
+Every input and file is described in [`examples/lesdiablerets2026/`](examples/lesdiablerets2026/README.md). Its
+relocated catalog can be downloaded directly:
+[`examples/lesdiablerets2026/lesdiablerets2026_relocated.csv`](examples/lesdiablerets2026/lesdiablerets2026_relocated.csv).
+
+```bash
+./examples/lesdiablerets2026.sh                    # dry run: catalog, SED's picks, the 77 stations, plan
+CORES=2 ./examples/lesdiablerets2026.sh apply      # download and the whole chain
+python examples/lesdiablerets2026/check.py         # the numbers below, beside the reference values
+python examples/lesdiablerets2026/figure.py        # the five figures (matplotlib)
+```
+
+![Les Diablerets 2026: the swarm close up, in map view, across the ML 3.54's ENE nodal plane, and along it in time](docs/images/lesdiablerets2026_swarm.png)
+
+*The 39 events with cross-correlation data, in metres from the ML 3.54's relocated hypocenter, coloured by period.
+(a) Map with the ML 3.54's two nodal planes. (b) The section across the ENE plane. (c) The distance along the ENE
+plane against days after the ML 3.54. Bars: 95 % bootstrap errors.*
+
+| | reference run (47 events) |
+|---|---|
+| stations | 62 within 60 km with waveforms; the 15 others SED picked belong to network 9S, whose data are restricted |
+| P picks within 0.1 s of SED's analysts | 95.5 % (489 pairs; median 0.016 s). SED gives no onset quality |
+| relocated by HypoDD with cross-correlation | 42 of 47, 39 of them with cross-correlation data; the four smallest events and the eighth smallest are left out |
+| median 95 % errors (dt.cc; east, north, depth) | 4, 5, 22 m |
+| against SED's catalog | centroid 0.80 km from SED's; median depth 4.04 km below sea level, against SED's 4.11 km |
+| the fault plane | the 39 tied events lie a median 21 m from a plane fitted through them (256.6/78.0). It is 18° from the ML 3.54's ENE nodal plane (74/84/−172), on which the slip is right-lateral, and 85° from its NNW plane |
+| the swarm in time | the seven events before the ML 3.54 lie up to 116 m to its WSW; in the two days after it the events reached 395 m to the ENE |
+| focal mechanisms (SKHASH) | 14 events; 7 of quality A or B, all strike-slip, 8–20° (Kagan) from the ML 3.54's (quality A, 54 polarities) |
+| HypoDD | both steps finished with LSQR after HypoDD's SVD hung ([Known limitations](#known-limitations)) |
+
 ## More examples
 
-Three more sequences are run the same way. Each has its own folder (the script, frozen inputs, reference
+Two more Californian sequences are run the same way. Each has its own folder (the script, frozen inputs, reference
 values, check script, figures, executed notebook and relocated catalog) and a page with an interactive 3-D view in
 the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples/).
 
@@ -248,12 +293,6 @@ the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples
   ML 3.61 on 26 November and an ML 3.64 on 1 December 2026, which are 111 m apart; SCEDC data and SCSN's model, as
   for Manhattan Beach. The December burst lies 253 m below the November one, and its seven aftershocks follow the
   north-east-striking plane of the ML 3.64's first-motion solution.
-- **Les Diablerets 2026** ([`examples/lesdiablerets2026/`](examples/lesdiablerets2026/README.md)): 47 events of a
-  swarm in the western Swiss Alps around an ML 3.54 of 22 October 2026. It uses SED's catalog and manual picks,
-  waveforms from each network's own EIDA data centre (`--data-service eida-routing`), and Bagagli et al. (2025)'s
-  Alpine model with its surface at the stations' median elevation, 1.2 km above sea level. The 39 events tied by
-  cross-correlation lie a median 21 m from a plane fitted through them, which strikes like the ML 3.54's ENE nodal
-  plane (18° apart).
 
 ## Use
 
@@ -426,6 +465,12 @@ catalog's centroid, horizontal / vertical.
   an empty run folder, waveforms included.
 - **Recent events** may lack records that the data centre has not archived yet: the benchmark's last
   event (27 November, 8 h before the catalog export) had 21 fewer records in the first download.
+- **Stations high above sea level.** HYPOINVERSE, HypoDD and SKHASH put every station on the velocity model's
+  surface. In the Les Diablerets example the stations lie 0.37 to 4.35 km above sea level, and the surface is set at
+  their median elevation, 1.2 km.
+- **HypoDD's SVD can hang.** Its SVD routine has no iteration cap and loops forever on a matrix holding NaN. The
+  pipeline stops an SVD iteration that runs longer than 300 s and 50 times the slowest earlier one, then solves the
+  step with LSQR and adaptive damping (both steps of the Les Diablerets example).
 - A catalog whose network serves no picks over FDSN has no station rule yet.
 
 ## References

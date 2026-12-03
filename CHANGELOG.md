@@ -22,6 +22,9 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
   model for the Alps with its surface at the stations' median elevation (`velmodel.py`), and Vp/Vs from SED's picks.
   `reference.json` holds 86 quantities; five figures, the notebook, the relocated catalog, a documentation page and a
   3-D view.
+- **README:** Les Diablerets is the example from outside California, with its own section beside Pinnacles and
+  Manhattan Beach; the known limitations add stations high above sea level and the SVD hang. The documentation's
+  home page lists all five examples (Les Diablerets and Ocotillo were missing) and the SED and EIDA sources.
 - `docs/interactive/make_views.py`: the network's catalog layer can be named per example (SED's for Les Diablerets).
   The other views are unchanged.
 - Documentation: FDSN text catalogs, SED's pick service and EIDA routing (`data.md`, `cli.md`); two known limitations
