@@ -1,20 +1,40 @@
-#!/usr/bin/env bash
-# Ocotillo snapshot A (26 events). Dry run by default, "apply" runs all stages.
+#!/bin/bash
+# The Ocotillo sequence of November-December 2026 (southern California): two ML 3.6 earthquakes 5.6
+# days apart, 26 km north-west of Ocotillo, each followed by a short burst. The 26 USGS ComCat events within 10 km of
+# the ML 3.64 of 1 Dec 2026 (ci41584152), from 30 days before it to 2 Dec 10:51 UTC, exported 2 Dec 10:54 UTC.
+# SCEDC picks, stations and waveforms; SCSN's routine velocity model (Hadley-Kanamori, Vp/Vs 1.73, no station delays),
+# as for Manhattan Beach.
+#
+#   ./examples/ocotillo2026.sh                   dry run: catalog, SCSN picks, station set, then the plan
+#   CORES=2 ./examples/ocotillo2026.sh apply     + download waveforms and run the whole pipeline (the reference run
+#                                                used 6 cross-correlation workers)
+#
+# Then: python examples/ocotillo2026/check.py and figure.py (examples/ocotillo2026/README.md).
+# The cluster name ends in "a", as for Manhattan Beach: the first snapshot of a sequence that may still grow.
+# On a GPU shared with other jobs, limit its memory, e.g.  XCORR_VRAM_FRACTION=0.08 XCORR_VRAM_CAP=0.12
 set -euo pipefail
+
+NAME=ocotillo2026a                # cluster name
+REGION=Ocotillo2026A              # display name / source folder prefix
+DATA=examples/ocotillo2026
+CATALOG=$DATA/comcat_sequence.csv
+VELMODEL=$DATA/scsn_hk.csv        # SCSN's routine 1-D model, Hadley-Kanamori (Hutton et al. 2010, Table 5)
+VPVS=1.73
+RADIUS_KM=60                      # stations SCSN picked, within this distance of the catalog centroid
+MIN_SPS=100                       # three-component sensors at this sampling rate or more
+ONSET_MAG=2.0                     # pairs with an event of M >= 2 are cross-correlated on the onset only
+CORES=${CORES:-2}                 # cross-correlation and bootstrap worker cap (memory on a shared machine)
+
 cd "$(dirname "$0")/.."
+WORK=work/$NAME
+ARGS=(--name "$NAME" --region "$REGION" --work "$WORK" --catalog-csv "$CATALOG" --data-service SCEDC
+      --radius-km "$RADIUS_KM" --min-sps "$MIN_SPS" --velmodel "$VELMODEL" --vpvs "$VPVS"
+      --onset-mag "$ONSET_MAG" --cores "$CORES")
 
-name=ocotillo2026a
-data=examples/ocotillo2026
-args=(--name "$name" --region Ocotillo2026A --work "work/$name"
-      --catalog-csv "$data/comcat_sequence.csv" --data-service SCEDC
-      --radius-km 60 --min-sps 100 --velmodel "$data/scsn_hk.csv" --vpvs 1.73
-      --onset-mag 2.0 --cores "${CORES:-6}")
-
-case "${1:-plan}" in
-    apply) python -m pqglobal.run "${args[@]}" --apply ;;
-    plan)
-        python -m pqglobal.run "${args[@]}" --stop-after stations
-        python -m pqglobal.run "${args[@]}"
-        ;;
-    *) printf 'Usage: %s [apply]\n' "$0" >&2; exit 2 ;;
-esac
+if [ "${1:-}" = "apply" ]; then
+    python -m pqglobal.run "${ARGS[@]}" --apply
+else
+    python -m pqglobal.run "${ARGS[@]}" --stop-after stations
+    python -m pqglobal.run "${ARGS[@]}"           # prints the cluster settings; nothing is downloaded
+    echo "dry run done: inspect $WORK/station_table/sensors.csv, then rerun with 'apply'"
+fi

@@ -235,11 +235,19 @@ to it.*
 along its own plane, and the planes cross in an X. On the 2-day catalog this split holds only with the burst; the
 example's README gives the test, its result on each catalog, and its limits.*
 
-## Example: the 2026 Ocotillo sequence
+## More examples
 
-A small Southern California sequence with two ML 3.6 events. Snapshot A used the Manhattan Beach SCEDC configuration and relocated 25 of 26 events with HypoDD dt.cc. The 23 waveform-linked events in the two bursts show a December aftershock centroid about 0.27 km deeper than November's. December aftershocks favor the NE-striking 40° nodal plane. [Example and run instructions](examples/ocotillo2026/README.md) · [Executed notebook](examples/ocotillo2026/ocotillo2026.ipynb) · [Relocated catalog](examples/ocotillo2026/ocotillo2026_relocated.csv)
+Two more Californian sequences are run the same way. Each has its own folder (the script, frozen inputs, reference
+values, check script, figures, executed notebook and relocated catalog) and a page with an interactive 3-D view in
+the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples/).
 
-![The two Ocotillo bursts in map and depth sections](docs/images/ocotillo2026.png)
+- **Redwood Valley 2026** ([`examples/redwoodvalley2026/`](examples/redwoodvalley2026/README.md)): 381 events over
+  five months after the Mw 5.59 of 24 June 2026, located with NCSN's single Maacama model (`--velmodel ncsn:maa`).
+  The aftershocks dip north-east beneath the creeping Maacama fault, not vertically.
+- **Ocotillo 2026** ([`examples/ocotillo2026/`](examples/ocotillo2026/README.md)): 26 events in two bursts after an
+  ML 3.61 on 26 November and an ML 3.64 on 1 December 2026, which are 111 m apart; SCEDC data and SCSN's model, as
+  for Manhattan Beach. The December burst lies 253 m below the November one, and its seven aftershocks follow the
+  north-east-striking plane of the ML 3.64's first-motion solution.
 
 ## Use
 

@@ -1,0 +1,9 @@
+{
+ "search_url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&producttype=focal-mechanism&latitude=32.87483&longitude=-116.22217&maxradiuskm=10&starttime=2026-11-01T22%3A52%3A56.180Z&endtime=2026-12-02T10%3A51%3A20Z&eventtype=earthquake&orderby=time-asc&limit=20000",
+ "url_pattern": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=geojson&eventid={}",
+ "retrieved_utc": "2026-12-02T10:54:22Z to 2026-12-02T10:56:58Z",
+ "events_queried": 18,
+ "rows": 18,
+ "sha256": "791574f1f27abbd873c959b5336c4b0a3890278b589aef477d300e8f8dad4f9b",
+ "note": "SCSN's ComCat focal-mechanism products (automatic first motions): the search returned 18 of the catalog's 26 events; each event's detail was then read. The same search for moment tensors returned none."
+}

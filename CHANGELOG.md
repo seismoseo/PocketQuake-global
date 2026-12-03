@@ -5,6 +5,18 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- `examples/ocotillo2026/` revised to the form of the other examples. It is the same run as in the first version
+  (#6): 26 events in two bursts after an ML 3.61 (26 Nov 2026) and an ML 3.64 (1 Dec 2026), SCEDC data, and SCSN's
+  Hadley-Kanamori model as for Manhattan Beach. `check.py`, `geometry.py` and `figure.py` were rewritten as for
+  Redwood Valley; `reference.json` holds 79 quantities. The distance between the two ML 3.6 events is measured within
+  each bootstrap replica. The three figures, the notebook, the README, the documentation page and the 3-D view were
+  redone. The first version's own tests and intermediate files were removed (depth controls, centroid replicas, the
+  anatomy and plane summaries, ten figures). New inputs: SCSN's first-motion mechanisms and the USGS Quaternary faults
+  (`scsn_mechanisms.csv` and `usgs_qfaults.geojson`, each with its `.request.json`). The root README links the Redwood
+  Valley and Ocotillo examples under "More examples".
+- `docs/interactive/make_views.py`: optional settings per example: labels for the events before and after the
+  reference event, other events to mark, the smallest plane size, and a distance beyond which events are hidden at
+  first. The Pinnacles, Manhattan Beach and Redwood Valley views are unchanged.
 - **Interactive 3-D views** in the documentation: each example page (Pinnacles, Manhattan Beach, Redwood Valley) embeds
   a rotatable, true-scale view of its relocated sequence (Plotly): events colored by time and sized by magnitude, with
   their bootstrap errors on hover; the network's own locations as a switchable layer; the mainshock's moment-tensor

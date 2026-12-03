@@ -1,8 +1,0 @@
-{
-  "url": "https://earthquake.usgs.gov/arcgis/rest/services/haz/Qfaults/MapServer/21/query?geometry=-116.65%2C32.515%2C-115.795%2C33.235&geometryType=esriGeometryEnvelope&inSR=4326&spatialRel=esriSpatialRelIntersects&returnIdsOnly=true&f=json",
-  "retrieved_utc": "2026-12-02T10:59:38+00:00",
-  "full_query_sha256": "b166aa5620628944d1071dce3e555f5bd44919fea78f627e1234a1a83f9ae252",
-  "selection": "USGS Elsinore fault zone, Coyote Mountain section features whose bounds intersect 32.84\u201332.91 N and 116.26\u2013116.19 W",
-  "features": 50,
-  "sha256": "0db789e71de4c79e7aec2488fa4c6185e995c5ee26f64dc000e42283d43aea10"
-}

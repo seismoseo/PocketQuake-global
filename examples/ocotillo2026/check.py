@@ -1,12 +1,32 @@
-"""Compare a reproduced Ocotillo run with the committed reference measurements.
+"""The numbers of the Ocotillo 2026 example from a finished run, beside the reference run (reference.json).
 
-Run from the repository with the PocketQuake-global environment active.
-Pass --frozen to inspect the published CSV and its catalog hash without a local run.
+    python examples/ocotillo2026/check.py [--run-dir DIR] [--work DIR] [--write-catalog]
+
+Groups (this folder's README):
+  picks_P, picks_S   PhaseNet+ against SCSN's analyst picks (ComCat 'manual', same event, station and phase)
+  located            HYPOINVERSE, HypoDD dt.ct and dt.cc counts; dt.cc events with cross-correlation data; HYPOINVERSE
+                     median RMS; dt.cc bootstrap 95 % half-widths (median)
+  vs_scsn            the dt.cc relocation against SCSN's catalog (ComCat): median offset, and centroid-removed median
+                     differences
+  pair               the two ML 3.6 events (ci41580392, ci41584152): days apart; their distance in the dt.cc relocation
+                     (3-D, horizontal, depth of the second minus the first), with its 95 % range over the 1,000
+                     bootstrap replicas; the same distance in SCSN's catalog
+  bursts             26-28 November and 1-2 December (the ML 3.64 and after), events with cross-correlation data: the
+                     December centroid minus the November one (east, north, down; 95 % range over the replicas); the
+                     median distance of each burst's events from its own ML 3.6
+  mechanisms         SKHASH; reliable = quality A or B with one solution; faulting style; against SCSN's automatic
+                     first-motion solutions (scsn_mechanisms.csv); the two ML 3.6 events' own mechanisms
+  fault_plane        for each burst, its events after its ML 3.6 against that event's two SCSN nodal planes through its
+                     relocated hypocenter: median distance from each plane; the free plane through them (strike and dip
+                     16-84 % from 1,000 event resamples) and its angle to each nodal plane
+  elsinore           the mapped Coyote Mountain section of the Elsinore fault zone (usgs_qfaults.geojson) nearest the
+                     ML 3.64's relocated epicenter: distance, azimuth, local strike; its angle to each nodal plane
+--write-catalog writes this run's ocotillo2026_relocated.csv (one row per ComCat event).
 """
 from __future__ import annotations
 
 import argparse
-import hashlib
+import glob
 import json
 import sys
 from pathlib import Path
@@ -15,83 +35,219 @@ import numpy as np
 import pandas as pd
 
 HERE = Path(__file__).resolve().parent
-ROOT = HERE.parents[1]
-NAME = "ocotillo2026a"
-WORK = ROOT / "work" / NAME
-LIVE = ROOT / "external/PocketQuake/external/korea-cluster-relocation/pipeline/runs" / NAME
+sys.path.insert(0, str(HERE.parents[1]))
+sys.path.insert(0, str(HERE))
+import pqglobal                                        # noqa: F401,E402  (sets the PocketQuake paths)
+import geometry as G                                   # noqa: E402
+
+CATALOG_COLUMNS = ["event", "time", "magnitude", "magnitude_type", "comcat_latitude", "comcat_longitude", "comcat_depth_km",
+                   "hypoinverse_time", "hypoinverse_latitude", "hypoinverse_longitude", "hypoinverse_depth_km",
+                   "hypoinverse_rms_s", "dtct_time", "dtct_latitude", "dtct_longitude", "dtct_depth_km", "dtct_err95_east_m",
+                   "dtct_err95_north_m", "dtct_err95_depth_m", "dtcc_time", "dtcc_latitude", "dtcc_longitude", "dtcc_depth_km",
+                   "dtcc_err95_east_m", "dtcc_err95_north_m", "dtcc_err95_depth_m"]
 
 
-def frozen_counts(data):
-    return {
-        "catalog": len(data),
-        "HYPOINVERSE": int(data.hypoinverse_depth_km.notna().sum()),
-        "dt.ct": int(data.dtct_depth_km.notna().sum()),
-        "dt.cc": int(data.dtcc_depth_km.notna().sum()),
-        "dt.cc with waveform times": int((data.dtcc_p_observations + data.dtcc_s_observations > 0).sum()),
-    }
+def picks(run_dir, work):
+    from pqglobal.waveforms import event_id
+    cat = pd.read_csv(Path(work) / "event_catalog.csv")
+    cat["eid"] = [event_id(t) for t in cat.time]
+    p = pd.concat([pd.read_csv(f, dtype={"Event_ID": str, "Station": str})
+                   for f in glob.glob(str(Path(run_dir) / "picks" / "*_picks.csv"))])
+    p = p.merge(cat[["eid", "source_id"]], left_on="Event_ID", right_on="eid")
+    n = pd.read_csv(Path(work) / "network_picks.csv", dtype={"station": str, "location": str}, keep_default_na=False)
+    n = n[n.evaluation_mode == "manual"]
+    n = (n.assign(t=pd.to_datetime(n.time)).sort_values("t").groupby(["event_id", "network", "station", "phase"])
+         .agg(t=("t", "first"), onset=("onset", "first")).reset_index())
+    m = p.assign(t=pd.to_datetime(p.Time)).merge(n, left_on=["source_id", "Network", "Station", "Phase"],
+                                                  right_on=["event_id", "network", "station", "phase"], suffixes=("", "_scsn"))
+    m["ad"] = (m.t - m.t_scsn).dt.total_seconds().abs().round(3)
+    out = {}
+    for ph in ("P", "S"):
+        x = m[m.Phase == ph]
+        out[f"picks_{ph}"] = dict(pairs=int(len(x)), median_abs_s=round(float(x.ad.median()), 3),
+                                  within_0p1=round(float((x.ad <= 0.1).mean()), 3),
+                                  **{f"{o}_within_0p1": round(float((x[x.onset == o].ad <= 0.1).mean()), 3)
+                                     for o in ("impulsive", "emergent") if (x.onset == o).any()})
+    return out
 
 
-def compare_run(reference):
-    sys.path.insert(0, str(ROOT))
-    import pqglobal  # noqa: F401  Set the bundled pipeline import path.
+def compared(A, B):
+    rel = (A - A.mean(0)) - (B - B.mean(0))
+    return dict(events=int(len(A)), median_offset_east_north_down_km=[round(float(v), 3) for v in np.median(A - B, 0)],
+                centroid_removed_median_horizontal_m=int(round(float(np.median(np.hypot(rel[:, 0], rel[:, 1]))) * 1e3)),
+                centroid_removed_median_vertical_m=int(round(float(np.median(np.abs(rel[:, 2]))) * 1e3)))
+
+
+def pct(v, q=(2.5, 97.5), nd=3):
+    return [round(float(x), nd) for x in np.percentile(v, q)]
+
+
+def plane_group(pos, events, sdrs, center, rng):
+    """The events against two nodal planes through `center` (east, north, down km): median distance (m) from each,
+    the free plane (strike, dip; 16-84 % over event resamples) and its angle to each nodal plane."""
+    P = pos.set_index("event").loc[events, ["east", "north", "down"]].values - np.asarray(center)
+    st, dp, n = G.plane_of(P)
+    boot = [G.plane_of(P[rng.integers(0, len(P), len(P))]) for _ in range(1000)]
+    strikes = np.array([b[0] for b in boot])
+    strikes = (strikes - st + 90) % 180 - 90 + st                 # strikes near the fit's, modulo 180
+    return dict(events=int(len(P)),
+                median_distance_m={nm: int(round(float(np.median(np.abs(G.on_plane(P, *sdr[:2])[2]))) * 1e3))
+                                   for nm, sdr in sdrs.items()},
+                free_fit=[round(st, 1), round(dp, 1)],
+                free_fit_strike_16_84=[round(float(v), 1) for v in np.percentile(strikes, [16, 84])],
+                free_fit_dip_16_84=[round(float(v), 1) for v in np.percentile([b[1] for b in boot], [16, 84])],
+                free_fit_angle_to_deg={nm: round(G.angle_between_planes(n, G.plane_basis(*sdr[:2])[2]), 1)
+                                       for nm, sdr in sdrs.items()})
+
+
+def compute(run_dir=G.RUN_DIR, work=G.WORK):
     from pipeline.core import sumio
+    run, work = Path(run_dir), Path(work)
+    cat = pd.read_csv(work / "event_catalog.csv")
+    c = cat.set_index("source_id")
+    res = picks(run, work)
+    s = sumio.read_sum(str(G.run_path(run, "1.HypoInv/*/*.sum")))
+    ct, cc = G.reloc(run, cat, "01.dt.ct"), G.reloc(run, cat, "02.dt.cc")
+    b = pd.read_csv(G.run_path(run, "2.HypoDD/02.dt.cc/bootstrap_errors.csv"), comment="#")
+    res["located"] = dict(events=int(len(cat)), hypoinverse=int(len(s)), hypodd_dtct=int(len(ct)), hypodd_dtcc=int(len(cc)),
+                          dtcc_with_cc_data=int(((cc.nccp + cc.nccs) > 0).sum()),
+                          hypoinverse_median_rms_s=round(float(s.rms.median()), 3),
+                          dtcc_err95_median_m=[int(round(float(b[k].median()))) for k in ("ex95", "ey95", "ez95")])
+    lat0, lon0 = float(c.loc[G.MAINSHOCK, "latitude"]), float(c.loc[G.MAINSHOCK, "longitude"])
+    A = G.enu(cc.lat, cc.lon, cc.depth, lat0, lon0)
+    res["vs_scsn"] = compared(A, G.enu(c.loc[cc.event, "latitude"], c.loc[cc.event, "longitude"], c.loc[cc.event, "depth"], lat0, lon0))
+    # the two ML 3.6 events
+    pos = G.positions(run, work)
+    p = pos.set_index("event")
+    boot = G.bootstrap_positions(run, cat)
+    d = p.loc[G.MAINSHOCK, ["east", "north", "down"]].values - p.loc[G.FIRST, ["east", "north", "down"]].values
+    bd = boot[G.MAINSHOCK] - boot[G.FIRST]
+    sc = (G.enu(c.loc[G.MAINSHOCK, "latitude"], c.loc[G.MAINSHOCK, "longitude"], c.loc[G.MAINSHOCK, "depth"], lat0, lon0)
+          - G.enu(c.loc[G.FIRST, "latitude"], c.loc[G.FIRST, "longitude"], c.loc[G.FIRST, "depth"], lat0, lon0))[0]
+    t = lambda e: pd.Timestamp(c.loc[e, "time"])
+    res["pair"] = dict(days_apart=round((t(G.MAINSHOCK) - t(G.FIRST)).total_seconds() / 86400, 2),
+                       dtcc_distance_m=int(round(float(np.linalg.norm(d)) * 1e3)),
+                       dtcc_distance_95_m=[int(round(v * 1e3)) for v in np.percentile(np.linalg.norm(bd, axis=1), [2.5, 97.5])],
+                       dtcc_horizontal_m=int(round(float(np.hypot(d[0], d[1])) * 1e3)),
+                       dtcc_horizontal_95_m=[int(round(v * 1e3)) for v in np.percentile(np.hypot(bd[:, 0], bd[:, 1]), [2.5, 97.5])],
+                       dtcc_second_deeper_m=int(round(float(d[2]) * 1e3)),
+                       dtcc_second_deeper_95_m=[int(round(v * 1e3)) for v in np.percentile(bd[:, 2], [2.5, 97.5])],
+                       scsn_distance_m=int(round(float(np.linalg.norm(sc)) * 1e3)),
+                       scsn_horizontal_m=int(round(float(np.hypot(sc[0], sc[1])) * 1e3)),
+                       scsn_second_deeper_m=int(round(float(sc[2]) * 1e3)))
+    # the two bursts
+    lk = pos[pos.cc_data]
+    nov, dec = lk[lk.burst == "November"], lk[lk.burst == "December"]
+    cen = lambda df, B: np.mean([B[e] for e in df.event], axis=0)            # (replica, 3) centroid per replica
+    dd = dec[["east", "north", "down"]].values.mean(0) - nov[["east", "north", "down"]].values.mean(0)
+    bdd = cen(dec, boot) - cen(nov, boot)
+    ext = lambda df, e0: int(round(float(np.median(np.linalg.norm(df[["east", "north", "down"]].values
+                                                                  - p.loc[e0, ["east", "north", "down"]].values.astype(float), axis=1))) * 1e3))
+    res["bursts"] = dict(november_events=int(len(nov)), december_events=int(len(dec)),
+                         not_in_a_burst=sorted(pos[pos.burst == "other"].event),
+                         without_cc_data=sorted(pos[~pos.cc_data].event),
+                         december_minus_november_east_north_down_m=[int(round(v * 1e3)) for v in dd],
+                         december_deeper_95_m=[int(round(v * 1e3)) for v in np.percentile(bdd[:, 2], [2.5, 97.5])],
+                         december_horizontal_m=int(round(float(np.hypot(dd[0], dd[1])) * 1e3)),
+                         november_median_distance_from_ml361_m=ext(nov.query("event != @G.FIRST"), G.FIRST),
+                         december_median_distance_from_ml364_m=ext(dec.query("event != @G.MAINSHOCK"), G.MAINSHOCK))
+    # mechanisms
+    fm = G.mechanisms(run, work)
+    rel = fm[fm.reliable].copy()
+    rel["style"] = [G.style((r.strike, r.dip, r.rake)) for r in rel.itertuples()]
+    sm = G.scsn_mechanisms()
+    sdr_s = lambda e: tuple(sm.loc[e, ["np1_strike", "np1_dip", "np1_rake"]])
+    kg = [G.kagan((r.strike, r.dip, r.rake), sdr_s(r.event)) for r in rel.itertuples() if r.event in sm.index]
+    one = lambda e: fm[fm.event == e].iloc[0]
+    big = {}
+    for name, e in (("ml361", G.FIRST), ("ml364", G.MAINSHOCK)):
+        r = one(e)
+        big[name] = dict(skhash=[float(r.strike), float(r.dip), float(r.rake)], quality=r.quality, polarities=int(r.num_p_pol),
+                         kagan_to_scsn_deg=round(G.kagan((r.strike, r.dip, r.rake), sdr_s(e)), 1))
+    r1, r2 = one(G.FIRST), one(G.MAINSHOCK)
+    res["mechanisms"] = dict(events=int(len(fm)), reliable=int(len(rel)),
+                             reliable_by_style={k: int(v) for k, v in rel["style"].value_counts().items()},
+                             scsn_solutions=int(len(sm)), reliable_vs_scsn_events=len(kg),
+                             reliable_vs_scsn_median_kagan_deg=round(float(np.median(kg)), 1), **big,
+                             ml361_vs_ml364_kagan_deg=dict(skhash=round(G.kagan((r1.strike, r1.dip, r1.rake), (r2.strike, r2.dip, r2.rake)), 1),
+                                                           scsn=round(G.kagan(sdr_s(G.FIRST), sdr_s(G.MAINSHOCK)), 1)))
+    # the planes
+    rng = np.random.default_rng(G.SEED)
+    after = lambda df, e0: df[df.time > p.loc[e0, "time"]].event.tolist()
+    res["fault_plane"] = dict(
+        december=plane_group(pos, after(dec, G.MAINSHOCK), G.PLANES, p.loc[G.MAINSHOCK, ["east", "north", "down"]].values.astype(float), rng),
+        november=plane_group(pos, after(nov, G.FIRST), G.FIRST_PLANES, p.loc[G.FIRST, ["east", "north", "down"]].values.astype(float), rng))
+    h = pos.attrs["hypocenter"]
+    dist, az, strike = G.nearest_trace(h["lat"], h["lon"])
+    res["elsinore"] = dict(nearest_trace_km=round(dist, 2), nearest_trace_azimuth_deg=round(az, 1), trace_strike_deg=round(strike, 1),
+                           angle_to_plane_strike_deg={nm: round(abs((sdr[0] - strike + 90) % 180 - 90), 1) for nm, sdr in G.PLANES.items()})
+    return res
 
-    cat = pd.read_csv(WORK / "event_catalog.csv")
-    cat["eid"] = pd.to_datetime(cat.time, format="mixed", utc=True).dt.strftime("%Y%m%d%H%M%S")
-    pick_files = sorted((LIVE / "picks").glob("*_picks.csv"))
-    picks = pd.concat([pd.read_csv(p, dtype={"Event_ID": str, "Station": str}) for p in pick_files], ignore_index=True)
-    picks = picks.merge(cat[["eid", "source_id"]], left_on="Event_ID", right_on="eid")
-    analyst = pd.read_csv(WORK / "network_picks.csv", dtype={"station": str})
-    analyst = analyst[analyst.evaluation_mode == "manual"].copy()
-    analyst["arrival"] = pd.to_datetime(analyst.time, format="mixed", utc=True)
-    fields = ["event_id", "network", "station", "phase"]
-    analyst = analyst.sort_values("arrival").drop_duplicates(fields)
-    matched = picks.merge(analyst[fields + ["arrival"]], left_on=["source_id", "Network", "Station", "Phase"], right_on=fields)
-    matched["error"] = (pd.to_datetime(matched.Time, format="mixed", utc=True) - matched.arrival).dt.total_seconds().abs().round(3)
 
-    hyp = sumio.read_sum(next((LIVE / "1.HypoInv/scsn_hk").glob("*.sum")))
-    ct = sumio.read_reloc(LIVE / "2.HypoDD/01.dt.ct/hypoDD.reloc")
-    cc = sumio.read_reloc(LIVE / "2.HypoDD/02.dt.cc/hypoDD.reloc")
-    expected = reference["locations"]
-    report = [
-        ("catalog events", len(cat), reference["catalog_events"]),
-        ("HYPOINVERSE events", len(hyp), expected["hypoinverse"]["events"]),
-        ("dt.ct events", len(ct), expected["dtct"]["events"]),
-        ("dt.cc events", len(cc), expected["dtcc"]["events"]),
-        ("dt.cc with waveform times", int((cc.nccp + cc.nccs > 0).sum()), expected["dtcc"]["events_with_cc_times"]),
-        ("HYPOINVERSE median RMS (s)", hyp.rms.median(), expected["hypoinverse"]["median_rms_s"]),
-    ]
-    for phase in ("P", "S"):
-        x = matched.loc[matched.Phase == phase, "error"]
-        r = reference["picks"]["matched"][phase]
-        report.extend([(f"matched {phase} pairs", len(x), r["pairs"]),
-                       (f"{phase} median absolute offset (s)", x.median(), r["median_abs_s"]),
-                       (f"{phase} within 0.1 s (fraction)", (x <= .1).mean(), r["within_0p1"])])
-    errors = pd.read_csv(LIVE / "2.HypoDD/02.dt.cc/bootstrap_errors.csv", comment="#")
-    for col, axis, value in zip(["ex95", "ey95", "ez95"], ["east", "north", "depth"], expected["dtcc"]["median_bootstrap_half_width_m"]):
-        report.append((f"dt.cc median 95% half width {axis} (m)", errors[col].median(), value))
-    mechanisms = pd.read_csv(LIVE / "3.FocalMech/scsn_hk/mechanisms.csv", dtype={"event_id": str}).drop_duplicates("event_id")
-    report.append(("preferred SKHASH mechanisms", len(mechanisms), reference["mechanisms"]["skh_events"]))
-    print(pd.DataFrame(report, columns=["quantity", "run", "reference"]).round(3).to_string(index=False))
+def relocated_catalog(run_dir=G.RUN_DIR, work=G.WORK):
+    """One row per catalog event: ComCat's solution, HYPOINVERSE's, and HypoDD's from catalog (dt.ct) and
+    cross-correlation (dt.cc) differences with their bootstrap 95 % half-widths; blank where not located."""
+    from pipeline.core import sumio
+    run, work = Path(run_dir), Path(work)
+    cat = pd.read_csv(work / "event_catalog.csv")
+    cusp = G.cuspid_map(run, cat)
+    iso = lambda t: pd.Timestamp(t).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3] + "Z"
+    out = pd.DataFrame(dict(event=cat.source_id, time=[iso(pd.Timestamp(t).tz_localize(None)) for t in cat.time],
+                            magnitude=cat.magnitude, magnitude_type=cat.mag_type, comcat_latitude=cat.latitude,
+                            comcat_longitude=cat.longitude, comcat_depth_km=cat.depth)).set_index("event")
+    for r in sumio.read_sum(str(G.run_path(run, "1.HypoInv/*/*.sum"))).itertuples():
+        out.loc[cusp[int(r.id)], ["hypoinverse_time", "hypoinverse_latitude", "hypoinverse_longitude", "hypoinverse_depth_km",
+                                  "hypoinverse_rms_s"]] = [iso(str(r.time).replace("Z", "")), r.lat, r.lon, r.depth, r.rms]
+    for key, sub in (("dtct", "01.dt.ct"), ("dtcc", "02.dt.cc")):
+        r = pd.read_csv(G.run_path(run, f"2.HypoDD/{sub}/hypoDD.reloc"), sep=r"\s+", header=None, names=G.RELOC_COLS)
+        t = pd.to_datetime(dict(year=r.yr, month=r.mo, day=r.dy, hour=r.hr, minute=r.mi)) + pd.to_timedelta(r.sc, "s")
+        be = pd.read_csv(G.run_path(run, f"2.HypoDD/{sub}/bootstrap_errors.csv"), comment="#").set_index("id")
+        for i, row in r.iterrows():
+            err = [be.loc[row.id, k] if row.id in be.index else np.nan for k in ("ex95", "ey95", "ez95")]
+            out.loc[cusp[int(row.id)], [f"{key}_time", f"{key}_latitude", f"{key}_longitude", f"{key}_depth_km",
+                                        f"{key}_err95_east_m", f"{key}_err95_north_m", f"{key}_err95_depth_m"]] = [iso(t[i]), row.lat, row.lon, row.depth, *err]
+    out = out.reset_index()[CATALOG_COLUMNS]
+    for col in out.columns:
+        if col.endswith(("latitude", "longitude")):
+            out[col] = pd.to_numeric(out[col]).round(5)
+        elif col.endswith(("depth_km", "rms_s")):
+            out[col] = pd.to_numeric(out[col]).round(3)
+        elif "err95" in col:
+            out[col] = pd.to_numeric(out[col]).round(0).astype("Int64")
+    return out
+
+
+def flat(d, prefix=""):
+    out = {}
+    for k, v in d.items():
+        if isinstance(v, dict):
+            out.update(flat(v, f"{prefix}{k}."))
+        else:
+            out[f"{prefix}{k}"] = v
+    return out
+
+
+def table(res, ref_path=HERE / "reference.json"):
+    """This run's numbers beside the reference run's; `same` where they agree."""
+    ref = flat(json.load(open(ref_path)))
+    rows = [dict(quantity=k, this_run=v, reference=ref.get(k), same=(v == ref.get(k))) for k, v in flat(res).items()]
+    return pd.DataFrame(rows)
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--frozen", action="store_true", help="Inspect the downloadable catalog only")
-    args = parser.parse_args()
-    request = json.loads((HERE / "comcat_sequence.request.json").read_text())
-    digest = hashlib.sha256((HERE / "comcat_sequence.csv").read_bytes()).hexdigest()
-    if digest != request["sha256"]:
-        raise ValueError("The frozen catalog differs from the request manifest")
-    reference = json.loads((HERE / "reference.json").read_text())
-    if args.frozen:
-        data = pd.read_csv(HERE / "ocotillo2026_relocated.csv")
-        print(pd.Series(frozen_counts(data), name="events").to_string())
-        errors = data[["dtcc_err95_east_m", "dtcc_err95_north_m", "dtcc_err95_depth_m"]]
-        print("Median dt.cc 95% half widths E/N/Z (m)", np.round(errors.median().to_numpy(), 1))
-        print("Catalog SHA-256", digest)
-    else:
-        compare_run(reference)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--run-dir", default=str(G.RUN_DIR))
+    ap.add_argument("--work", default=str(G.WORK))
+    ap.add_argument("--write-catalog", action="store_true", help="write this run's ocotillo2026_relocated.csv")
+    ap.add_argument("--write-reference", action="store_true", help=argparse.SUPPRESS)
+    a = ap.parse_args()
+    res = compute(a.run_dir, a.work)
+    if a.write_reference:
+        json.dump(res, open(HERE / "reference.json", "w"), indent=1)
+    if a.write_catalog:
+        relocated_catalog(a.run_dir, a.work).to_csv(HERE / "ocotillo2026_relocated.csv", index=False)
+    pd.set_option("display.width", 200, "display.max_rows", 200, "display.max_colwidth", 60)
+    print(table(res).to_string(index=False))
 
 
 if __name__ == "__main__":
