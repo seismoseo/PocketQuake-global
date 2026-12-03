@@ -59,3 +59,11 @@ def test_sed_ids_match_their_picks_by_the_whole_id():
     # SED ids end in letters: the id-number match falls back to the whole id, on both sides
     eid = "smi:ch.ethz.sed/sc25a/Event/2026uxrysn"
     assert network_picks._num(eid) == eid
+
+
+def test_magnitude_label_names_the_catalog(tmp_path):
+    from pqglobal import run
+    sed = catmod.read_catalog_file(_write(tmp_path, SED_TEXT))
+    assert run.magnitude_label(sed) == "SED magnitude (MLhc)"
+    comcat = pd.DataFrame({"source_id": ["nc75468702"], "mag_type": ["mw"]})
+    assert run.magnitude_label(comcat) == "USGS ComCat magnitude"

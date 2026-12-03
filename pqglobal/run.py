@@ -157,6 +157,21 @@ def onset_events(cat, onset_mag):
     return tuple(event_id(t) for t in big.time)
 
 
+SMI_AGENCIES = {"ch.ethz.sed": "SED"}       # catalog ids smi:<authority>/... -> the agency's short name
+
+
+def magnitude_label(cat):
+    """How the figures name the catalog's magnitudes: ComCat's, or those of the agency whose ids the catalog
+    carries (SED's 'smi:ch.ethz.sed/...'), with the magnitude type when there is one."""
+    ids = cat.source_id.astype(str)
+    auth = ids.str.extract(r"^smi:([^/]+)/", expand=False)
+    if auth.notna().all() and auth.nunique() == 1:
+        name = SMI_AGENCIES.get(auth.iloc[0], auth.iloc[0])
+        types = sorted(set(cat.mag_type.dropna().astype(str))) if "mag_type" in cat else []
+        return f"{name} magnitude" + (f" ({types[0]})" if len(types) == 1 else "")
+    return "USGS ComCat magnitude"
+
+
 def cluster_settings(a, cat, bands):
     """The velocity-model name and the cluster's factory arguments for this catalog (the mainshock and the
     onset-window events depend on it), as the cluster module records them. Sets a.vpvs."""
@@ -181,7 +196,7 @@ def cluster_settings(a, cat, bands):
     factory_args = (f"velocity_models=({vm_arg},), "
                     f"sensors={tuple(bands)!r}, radius_km={a.radius_km + 10}, hypodd_vpvs={a.vpvs}, "
                     f'mainshock_event_id="{event_id(big.time)}", '
-                    f'magnitude_label="USGS ComCat magnitude"')
+                    f'magnitude_label="{magnitude_label(cat)}"')
     onset = onset_events(cat, a.onset_mag)
     if onset:
         factory_args += (f", xcorr_pair_overrides={{frozenset({onset!r}): "
