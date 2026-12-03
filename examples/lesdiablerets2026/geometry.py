@@ -26,7 +26,7 @@ WORK = REPO / "work" / NAME
 MAINSHOCK = "smi:ch.ethz.sed/sc25a/Event/2026uxrysn"          # ML 3.54, 2026-10-22 08:45:29 UTC
 DATUM_KM = 1.2                                                # the model's surface, km above sea level
 SEED = 20261204
-ML354_TIME = pd.Timestamp("2026-10-22 08:45:29.69")           # UTC
+ML354_TIME = pd.Timestamp("2026-10-22 08:45:29.689937")       # UTC, SED's origin time as in the catalog
 # periods of the swarm, by SED's origin time (UTC): before the ML 3.54; the ML 3.54 and the rest of 22-23 October;
 # 24 October to 12 November; from 13 November
 PERIODS = (("before the ML 3.54", None, ML354_TIME), ("22–23 October", ML354_TIME, pd.Timestamp("2026-10-24")),
