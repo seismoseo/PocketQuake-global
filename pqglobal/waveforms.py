@@ -155,8 +155,14 @@ class FDSNFetcher:
                                f"{','.join(tr.stats.channel for tr in st3)})")
                 continue
             kind = "a" if b[1:2] in ("N", "G") else "v"
-            z = inv.select(network=n, station=s, location=l, channel=f"{b}?",
-                           time=origin)[0][0][0]
+            at_origin = inv.select(network=n, station=s, location=l, channel=f"{b}?", time=origin)
+            if not len(at_origin):
+                # a gap in the station's metadata at the origin time (e.g. FR.VALLO, 2026-10-22 08:50-10:50 UTC,
+                # between two channel epochs): its position and response there are unknown, so the sensor is
+                # left out of this event instead of failing the whole event
+                missing.append(f"{n}.{s}.{l}.{b} (no metadata at the origin time)")
+                continue
+            z = at_origin[0][0][0]
             coords = (z.latitude, z.longitude, z.elevation)
             d = os.path.join(stage, f"FDSN.{kind}", "SAC", b)
             os.makedirs(d, exist_ok=True)
