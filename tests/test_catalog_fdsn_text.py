@@ -67,3 +67,11 @@ def test_magnitude_label_names_the_catalog(tmp_path):
     assert run.magnitude_label(sed) == "SED magnitude (MLhc)"
     comcat = pd.DataFrame({"source_id": ["nc75468702"], "mag_type": ["mw"]})
     assert run.magnitude_label(comcat) == "USGS ComCat magnitude"
+
+
+def test_routing_services_get_a_routing_client():
+    from obspy.clients.fdsn import Client
+    from obspy.clients.fdsn.routing.routing_client import BaseRoutingClient
+    from pqglobal.fdsnbulk import client
+    assert isinstance(client("eida-routing"), BaseRoutingClient)          # built without a network call
+    assert not isinstance(client("eida-routing"), Client)

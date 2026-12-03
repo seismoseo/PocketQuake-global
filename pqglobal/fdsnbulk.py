@@ -12,6 +12,20 @@ from __future__ import annotations
 
 from obspy.clients.fdsn.header import FDSNNoDataException
 
+# Services that route each network to its own data centre (ObsPy's RoutingClient) instead of one FDSN server.
+# The EIDA federator (eida-federator.ethz.ch, ObsPy key 'EIDA') answered 'no data' for the Swiss networks'
+# waveforms of 2026 (CH; checked 2026-12-04) while ETH served them; 'eida-routing' asks ETH, RESIF, INGV, ...
+# directly.
+ROUTING = ("eida-routing", "iris-federator")
+
+
+def client(service: str, timeout: float = 600, **kw):
+    """An FDSN client for `service`: a RoutingClient for 'eida-routing' / 'iris-federator', else Client."""
+    from obspy.clients.fdsn import Client, RoutingClient
+    if service.lower() in ROUTING:
+        return RoutingClient(service.lower(), timeout=timeout)
+    return Client(service, timeout=timeout, **kw)
+
 
 def is_no_data(e: Exception) -> bool:
     """The service has nothing for the request (HTTP 204 / 'No data'), as opposed to a failure."""

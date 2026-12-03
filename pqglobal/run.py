@@ -311,7 +311,8 @@ def main(argv=None):
     ap.add_argument("--largest", type=int, help="keep only the N largest events")
     ap.add_argument("--picks-service", help="FDSN event service with picks (default from ids)")
     ap.add_argument("--data-service", default="NCEDC",
-                    help="FDSN station/dataselect service (default NCEDC; SCEDC for Southern California, ci ids)")
+                    help="FDSN station/dataselect service (default NCEDC; SCEDC for Southern California, ci ids; "
+                         "eida-routing for Europe: each network from its own EIDA data centre)")
     ap.add_argument("--radius-km", type=float, default=60.0,
                     help="stations the network picked, within this distance of the catalog centroid (default 60)")
     ap.add_argument("--min-sps", type=float, default=100.0,

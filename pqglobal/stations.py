@@ -65,8 +65,8 @@ def _bulk(client, lines, level):
 def select_picked(picks_csv: str, centroid, starttime, endtime, out_dir: str,
                   service: str = "NCEDC", radius_km: float = 60.0, min_sps: float = 100.0) -> dict:
     """Apply the station rule; write FDSN_station.csv, sensors.csv, inventory.xml to out_dir."""
-    from obspy.clients.fdsn import Client
-    client = Client(service, timeout=600)
+    from pqglobal.fdsnbulk import client as fdsn_client
+    client = fdsn_client(service, timeout=600)
     t0, t1 = UTCDateTime(starttime), UTCDateTime(endtime)
     lat0, lon0 = centroid
 

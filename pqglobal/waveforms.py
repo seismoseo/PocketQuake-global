@@ -33,6 +33,8 @@ import numpy as np
 import pandas as pd
 from obspy import Stream, UTCDateTime, read_inventory
 
+from pqglobal.fdsnbulk import ROUTING
+
 BULK_CHUNK = 40
 MIN_COMMON_S = 30.0          # a sensor whose three components share less than this is skipped
 DONE = "FDSN.done.json"
@@ -102,9 +104,11 @@ class FDSNFetcher:
 
     # ------------------------------------------------------------------ one event
     def _fetch_event(self, inv, sensors, ev, waveforms_dir) -> dict:
-        from obspy.clients.fdsn import Client
         from obspy.clients.fdsn.header import FDSNNoDataException
-        client = Client(self.service, timeout=600, _discover_services=False)   # one per thread
+
+        from pqglobal.fdsnbulk import client as fdsn_client
+        kw = {} if self.service.lower() in ROUTING else dict(_discover_services=False)
+        client = fdsn_client(self.service, timeout=600, **kw)                    # one per thread
         eid, origin = ev["event_id"], ev["origin"]
         t0, t1 = origin - self.pre_s, origin + self.post_s
         st = Stream()
