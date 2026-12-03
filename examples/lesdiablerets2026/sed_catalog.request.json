@@ -1,0 +1,10 @@
+{
+ "url": "https://eida.ethz.ch/fdsnws/event/1/query?starttime=2026-09-01&latitude=46.2909&longitude=7.1762&maxradius=0.02698&eventtype=earthquake&format=text&orderby=time-asc",
+ "service": "SED (ETH Zurich) FDSN event service, eida.ethz.ch; format=text (FDSN text: EventID|Time|...)",
+ "selection": "SED earthquakes (eventtype=earthquake) within 3 km (0.02698 deg) of the 2026 swarm's centroid 46.2909 N 7.1762 E (median of SED's 'Les Diablerets VD' events since 2026-09-01), from 2026-09-01",
+ "retrieved_utc": "2026-12-01T11:19:15Z",
+ "events": 47,
+ "last_event_utc": "2026-11-24T16:25:04.648546",
+ "sha256": "21829a5083baa72377907e1b9d6a0a1832168b51754bad1db951c17b5035f0cf",
+ "file": "sed_catalog.txt"
+}

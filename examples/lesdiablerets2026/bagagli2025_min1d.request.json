@@ -1,0 +1,14 @@
+{
+ "record": "https://zenodo.org/records/14055284",
+ "doi": "10.5281/zenodo.14055284",
+ "title": "Local Earthquake Tomography of the Alpine Region from 24 Years of Data - DELIVERABLES",
+ "authors": "Bagagli, M., Molinari, I., Diehl, T., Kissling, E.",
+ "license": "CC BY 4.0",
+ "archive": "3D_Pwave_Alpine-LET.BagagliEtAl_2024.DELIVERABLES_v1.0.zip",
+ "archive_sha256": "d00a5e3a4d13662c7d925a0d8a17bd067cc81187d38dcad548b14263eff48e9c",
+ "member": "3D_Pwave_Alpine-LET.BagagliEtAl_2024.DELIVERABLES_v1.0/Min1D_StatDelays/MIN1D_GAR-TOMO_TD+EPOS+AARSC_032023_A3_Min1D_tomo.mod",
+ "retrieved_utc": "2026-12-03T15:12:51Z",
+ "file": "bagagli2025_min1d.mod",
+ "sha256": "457fbd804df09b873f613a35ecab7a12dd271821e6c2516aed608cd9251abad8",
+ "note": "the minimum 1-D P model of Bagagli et al. (2025), VELEST format, layer tops in km below sea level; copied unchanged; its station delays are not used"
+}

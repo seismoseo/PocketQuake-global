@@ -237,7 +237,7 @@ example's README gives the test, its result on each catalog, and its limits.*
 
 ## More examples
 
-Two more Californian sequences are run the same way. Each has its own folder (the script, frozen inputs, reference
+Three more sequences are run the same way. Each has its own folder (the script, frozen inputs, reference
 values, check script, figures, executed notebook and relocated catalog) and a page with an interactive 3-D view in
 the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples/).
 
@@ -248,6 +248,12 @@ the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples
   ML 3.61 on 26 November and an ML 3.64 on 1 December 2026, which are 111 m apart; SCEDC data and SCSN's model, as
   for Manhattan Beach. The December burst lies 253 m below the November one, and its seven aftershocks follow the
   north-east-striking plane of the ML 3.64's first-motion solution.
+- **Les Diablerets 2026** ([`examples/lesdiablerets2026/`](examples/lesdiablerets2026/README.md)): 47 events of a
+  swarm in the western Swiss Alps around an ML 3.54 of 22 October 2026. It uses SED's catalog and manual picks,
+  waveforms from each network's own EIDA data centre (`--data-service eida-routing`), and Bagagli et al. (2025)'s
+  Alpine model with its surface at the stations' median elevation, 1.2 km above sea level. The 39 events tied by
+  cross-correlation lie a median 21 m from a plane fitted through them, which strikes like the ML 3.54's ENE nodal
+  plane (18° apart).
 
 ## Use
 

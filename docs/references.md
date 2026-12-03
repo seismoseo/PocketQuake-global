@@ -19,6 +19,9 @@
 - Hutton, K., Woessner, J., & Hauksson, E. (2010). Earthquake monitoring in southern California for seventy-seven years
   (1932–2008). *Bulletin of the Seismological Society of America*, 100(2), 423–446 (SCSN's Hadley-Kanamori model,
   Table 5).
+- Bagagli, M., Molinari, I., Diehl, T., & Kissling, E. (2025). Local earthquake tomography of the Alpine region from 24
+  years of data. *Geophysical Journal International*, 241, 454–473, doi:10.1093/gji/ggaf028 (the minimum 1-D P model
+  of the Les Diablerets example; data: Zenodo, doi:10.5281/zenodo.14055284, CC BY 4.0).
 
 ## Reference catalogs used by the examples
 
@@ -33,6 +36,9 @@
 
 - Waveforms, stations and picks: the Northern California Earthquake Data Center (NCEDC, doi:10.7932/NCEDC) and the
   Southern California Earthquake Data Center (SCEDC, doi:10.7909/C3WD3xH1).
+- Les Diablerets: the catalog and picks of the Swiss Seismological Service (SED) at ETH Zurich; waveforms and stations
+  through EIDA (ETH, RESIF, INGV), from the Swiss Seismological Network (CH, doi:10.12686/sed/networks/ch) and the
+  other networks listed in the example's station table.
 - Catalogs and moment tensors: USGS ComCat.
 - NCSN's HYPOINVERSE package: NCEDC.
 - Fault traces: the USGS 2023 National Seismic Hazard Model fault sections and the USGS Quaternary fault database.

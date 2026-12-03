@@ -70,6 +70,7 @@ nav:
       - Manhattan Beach 2026: examples/manhattanbeach2026.md
       - Redwood Valley 2026: examples/redwoodvalley2026.md
       - Ocotillo 2026: examples/ocotillo2026.md
+      - Les Diablerets 2026: examples/lesdiablerets2026.md
       - San Ramon 2015 (validation): examples/sanramon2015.md
   - Reference:
       - Known limitations: limitations.md

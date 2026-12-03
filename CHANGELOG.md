@@ -5,6 +5,28 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **Catalogs in an FDSN event service's text format** (e.g. SED's, `format=text`) are read by `--catalog-csv`, as
+  ComCat CSV exports are. Events with SED's ids (`smi:ch.ethz.sed/...`) take their picks from SED's event service
+  (`ETH`); the catalog's magnitudes are named after its agency (SED's MLhc), not always ComCat's.
+- **`--data-service eida-routing`:** stations and waveforms from each network's own EIDA data centre (ObsPy's
+  RoutingClient). The EIDA federator answered "no data" for every Swiss (CH) waveform of 2026.
+- **Fixed: a metadata gap no longer stops a whole event.** A sensor whose metadata have no channel epoch at the origin
+  time (FR.VALLO on 22 Oct 2026) is left out of that event only and listed in its `FDSN.done.json`.
+- **Fixed: a hung HypoDD SVD run now falls back to LSQR** (korea-cluster-relocation, through the PocketQuake
+  submodule). HypoDD's SVD routine has no iteration cap and loops forever on a matrix holding NaN. An SVD iteration
+  that runs longer than 300 s and 50 times the slowest earlier one (3600 s for the first) is stopped, and the step is
+  run again with LSQR and adaptive damping, as when SVD exceeds its size limit. Runs that do not hang are unchanged.
+  The check that reads the solver from `hypoDD.inp` now finds it in catalog-only (dt.ct) files too.
+- **New example: `examples/lesdiablerets2026/`**, a swarm in the western Swiss Alps (47 SED events, ML 3.54 on
+  22 Oct 2026): SED's catalog and manual picks, waveforms through EIDA's routing, Bagagli et al. (2025)'s minimum 1-D
+  model for the Alps with its surface at the stations' median elevation (`velmodel.py`), and Vp/Vs from SED's picks.
+  `reference.json` holds 86 quantities; five figures, the notebook, the relocated catalog, a documentation page and a
+  3-D view.
+- `docs/interactive/make_views.py`: the network's catalog layer can be named per example (SED's for Les Diablerets).
+  The other views are unchanged.
+- Documentation: FDSN text catalogs, SED's pick service and EIDA routing (`data.md`, `cli.md`); two known limitations
+  (stations on the model's surface; HypoDD's SVD can hang).
+
 - `examples/ocotillo2026/` revised to the form of the other examples. It is the same run as in the first version
   (#6): 26 events in two bursts after an ML 3.61 (26 Nov 2026) and an ML 3.64 (1 Dec 2026), SCEDC data, and SCSN's
   Hadley-Kanamori model as for Manhattan Beach. `check.py`, `geometry.py` and `figure.py` were rewritten as for

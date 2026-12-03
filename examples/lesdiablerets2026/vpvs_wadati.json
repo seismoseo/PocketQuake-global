@@ -1,0 +1,21 @@
+{
+ "k": 1.6777,
+ "ci95": [
+  1.6685,
+  1.6861
+ ],
+ "ci_width": 0.0176,
+ "events": 46,
+ "station_pairs": 578,
+ "max_distance_km": 60.0,
+ "residual_rms_s": 0.244,
+ "rule_passed": true,
+ "vpvs_used": 1.68,
+ "model_surface_km_above_sea_level": 1.2,
+ "stations_used": 77,
+ "station_elevation_km": {
+  "median": 1.18,
+  "min": 0.373,
+  "max": 4.348
+ }
+}

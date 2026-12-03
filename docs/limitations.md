@@ -9,6 +9,13 @@ S picks are weighted.
 - With the CON model and no station corrections, HYPOINVERSE puts the San Ramon events about 2.6 km deeper than LDEO;
   the double-difference relocation brings the centroid to within 0.35 km.
 
+**Stations sit on the model's surface.** HYPOINVERSE, HypoDD and SKHASH ignore the stations' elevations and put
+every station on the velocity model's top surface; depths come out below that surface. Where stations stand high
+and at different heights, as in the Alps (0.37 to 4.35 km above sea level in the
+[Les Diablerets example](examples/lesdiablerets2026.md)), put the model's surface at the stations' median elevation
+and subtract that height from the pipeline's depths to get depths below sea level. The spread of elevations about the
+surface is not corrected.
+
 **Stations on one side.** For an event offshore or at the edge of a network, SKHASH rates every mechanism D (azimuthal
 gap over 90°), and first motions do not constrain the mechanism: in the Manhattan Beach example the mainshock's
 solution is 84° from the USGS moment tensor. Use moment tensors there.
@@ -48,3 +55,9 @@ mechanisms change quality. To repeat a run exactly, start from an empty run fold
 **Error bars from different solvers.** The bootstrap uses HypoDD's SVD solver, and switches to LSQR when SVD would
 overflow or take too long (the log says so). When you compare the error bars of two runs, check that both used the
 same solver.
+
+**HypoDD's SVD can hang.** Its SVD routine has no iteration limit and never finishes on a matrix that holds NaN, e.g.
+after an event is pushed above the model's surface. The pipeline stops an SVD iteration that runs longer than both
+300 s and 50 times the slowest earlier one (3,600 s for the first), and solves that step again with LSQR and adaptive
+damping; the log says so, and the SVD attempt is kept in `reloc_svd_attempt/`. In the Les Diablerets example both
+dt.ct and dt.cc ended this way.

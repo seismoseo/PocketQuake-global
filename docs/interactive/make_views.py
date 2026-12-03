@@ -3,15 +3,17 @@
     python docs/interactive/make_views.py          # writes docs/interactive/<example>_3d.html
 
 Reads only files committed with the examples: the relocated catalog (<example>_relocated.csv), the moment-tensor
-planes and the mapped fault traces. Each view shows, at true scale, in km east and north of ComCat's mainshock
-epicenter and in depth below sea level:
+planes and the mapped fault traces. Each view shows, at true scale, in km east and north of the network's mainshock
+epicenter (ComCat's; SED's for Les Diablerets) and in depth below sea level:
   - the events relocated with cross-correlation (HypoDD dt.cc), colored by time after the mainshock, sized by
     magnitude, with their bootstrap 95 % errors on hover; foreshocks in orange; the mainshock as a diamond;
   - the same events where ComCat puts them (hidden at first; click the legend to show them);
   - the mainshock's moment-tensor planes through the relocated hypocenter, as translucent rectangles (Ocotillo:
-    SCSN's first-motion planes of the ML 3.64);
+    SCSN's first-motion planes of the ML 3.64; Les Diablerets: the two nodal planes of this run's SKHASH mechanism of
+    the ML 3.54);
   - the mapped fault traces at the surface (Pinnacles, Redwood Valley).
-Optional settings per example: labels (the words for the events before and after the reference event and for the
+Optional settings per example: catalog (the column prefix of the network's locations in the relocated catalog, and
+its legend name; default ComCat), labels (the words for the events before and after the reference event and for the
 reference event itself), also (other events to mark), min_plane_half_km (the smallest plane size), far_km (events
 farther than this from the reference event are hidden at first, so a lone distant event does not shrink the view).
 The pages embed the HTML in an iframe; plotly.js comes from its CDN.
@@ -60,6 +62,17 @@ EXAMPLES = {
         also={"ci41580392": "ML 3.61, 26 November"},
         min_plane_half_km=0.5, far_km=1.0,
         camera=dict(x=-1.25, y=-1.5, z=0.45)),       # from the SW, along the NE plane
+    "lesdiablerets2026": dict(
+        title="Les Diablerets 2026: 42 relocated events of a swarm in the western Swiss Alps",
+        mainshock="smi:ch.ethz.sed/sc25a/Event/2026uxrysn",          # SED's MLhc 3.54 of 22 October
+        catalog=("sed", "SED (the network's locations)"),
+        planes={"ML 3.54 plane, ENE (74/84; SKHASH)": (74.3, 84.0),  # examples/lesdiablerets2026/reference.json
+                "ML 3.54 plane, NNW (343/82; SKHASH)": (343.4, 81.7)},
+        traces=None,
+        labels=dict(before="Before the ML 3.54", after="After the ML 3.54", main="ML {m:.2f}, 22 October",
+                    after_bar="After the<br>ML 3.54"),
+        min_plane_half_km=0.5, far_km=1.0,
+        camera=dict(x=-1.65, y=-0.47, z=0.45)),       # from the WSW, along the ENE plane
 }
 LABELS = dict(before="Foreshocks", after="Aftershocks, relocated", main="Mainshock, M {m:g}",
               after_bar="After the<br>mainshock")
@@ -122,14 +135,15 @@ def view(name, cfg):
     df = pd.read_csv(EX / name / f"{name}_relocated.csv")
     df["t"] = pd.to_datetime(df.time)
     ms = df[df.event == cfg["mainshock"]].iloc[0]
-    lat0, lon0 = float(ms.comcat_latitude), float(ms.comcat_longitude)     # frame: ComCat's mainshock epicenter
+    net, net_name = cfg.get("catalog", ("comcat", "ComCat (the network's locations)"))
+    lat0, lon0 = float(ms[f"{net}_latitude"]), float(ms[f"{net}_longitude"])   # frame: the network's mainshock epicenter
     hours = (df.t - ms.t).dt.total_seconds() / 3600
     rel = df[df.dtcc_latitude.notna()].copy()
     rel["x"], rel["y"] = enu(rel.dtcc_latitude, rel.dtcc_longitude, lat0, lon0)
     rel["z"], rel["h"] = rel.dtcc_depth_km, hours[rel.index]
     cat = df.copy()
-    cat["x"], cat["y"] = enu(cat.comcat_latitude, cat.comcat_longitude, lat0, lon0)
-    cat["z"] = cat.comcat_depth_km
+    cat["x"], cat["y"] = enu(cat[f"{net}_latitude"], cat[f"{net}_longitude"], lat0, lon0)
+    cat["z"] = cat[f"{net}_depth_km"]
     msr = rel[rel.event == cfg["mainshock"]].iloc[0]
     lab_ = {**LABELS, **cfg.get("labels", {})}
     far = rel.iloc[:0]
@@ -143,10 +157,10 @@ def view(name, cfg):
                             for r in d.itertuples()]
     fig = go.Figure()
     # the network's catalog (hidden at first)
-    fig.add_trace(go.Scatter3d(x=cat.x, y=cat.y, z=cat.z, mode="markers", name="ComCat (the network's locations)",
+    fig.add_trace(go.Scatter3d(x=cat.x, y=cat.y, z=cat.z, mode="markers", name=net_name,
                                visible="legendonly", marker=dict(size=size(cat.magnitude) * 0.8, color="rgba(120,120,120,0.55)",
                                                                  line=dict(width=0)),
-                               text=hover(cat, False), hovertemplate="%{text}<extra>ComCat</extra>"))
+                               text=hover(cat, False), hovertemplate="%{text}<extra>" + net_name.split()[0] + "</extra>"))
     if len(far):
         fig.add_trace(go.Scatter3d(x=far.x, y=far.y, z=far.z, mode="markers", visible="legendonly",
                                    name=f"Relocated, farther than {cfg['far_km']:g} km ({len(far)})",

@@ -1,0 +1,10 @@
+{
+ "url": "https://eida.ethz.ch/fdsnws/event/1/query?eventid=smi:ch.ethz.sed/sc25a/Event/2026uxrysn&format=xml&includeallorigins=true&includeallmagnitudes=true",
+ "retrieved_utc": "2026-12-03T16:02:44Z",
+ "file": "sed_2026uxrysn_event.xml",
+ "bytes": 215204,
+ "sha256": "6f5e0b6cecebc34788b1b5f38bee703452aa372c84a5235921d3a261ec80fd28",
+ "focal_mechanisms": 0,
+ "moment_tensors": 0,
+ "note": "SED's event record of the ML 3.54 with all origins and magnitudes: no focalMechanism element; the default query (3,490 bytes) has none either"
+}

@@ -16,7 +16,7 @@ pocketquake-global --name NAME --region REGION --work DIR
 | `--name NAME` | the cluster's name, a lower-case slug, e.g. `pinnacles2026`; names the run folder and the notebook |
 | `--region REGION` | the display name, e.g. `Pinnacles2026`; prefixes the cluster's source folder and HYPOINVERSE's files |
 | `--work DIR` | the folder for stages 1–3: catalog, network picks, station table; reused on a rerun |
-| `--catalog-csv FILE` | a USGS ComCat CSV export (or use `--usgs-box`) |
+| `--catalog-csv FILE` | a USGS ComCat CSV export, or an FDSN event service's text export such as SED's ([Catalogs](data.md#an-fdsn-event-services-text-export-eg-seds)); or use `--usgs-box` |
 | `--usgs-box LAT0,LAT1,LON0,LON1` | query ComCat in this box (with `--start` and `--end`) |
 | `--velmodel MODEL` | `con`, `ncsn:<code>`, or a CSV of layers ([Velocity models](velocity-models.md)) |
 
@@ -32,8 +32,8 @@ pocketquake-global --name NAME --region REGION --work DIR
 
 | option | default | meaning |
 |---|---|---|
-| `--picks-service S` | from the event ids | FDSN event service with the network's picks: NCEDC for `nc`/`bk` ids, SCEDC for `ci` |
-| `--data-service S` | `NCEDC` | FDSN station and dataselect service; `SCEDC` for Southern California |
+| `--picks-service S` | from the event ids | FDSN event service with the network's picks: NCEDC for `nc`/`bk` ids, SCEDC for `ci`, ETH for SED's ids (`smi:ch.ethz.sed/...`) |
+| `--data-service S` | `NCEDC` | FDSN station and dataselect service; `SCEDC` for Southern California; `eida-routing` for Europe (each network from its own EIDA data centre) |
 | `--radius-km R` | 60 | use the stations the network picked within R km of the catalog centroid |
 | `--min-sps F` | 100 | three-component sensors at F samples/s or more |
 | `--pre`, `--post` | 240, 360 | waveform window: seconds before and after the origin |

@@ -22,6 +22,20 @@ Then pass the file with `--catalog-csv`. The columns used are `time`, `latitude`
     the query and the time you retrieved it. The examples keep each export unchanged, with a `.request.json` holding
     the query, the retrieval time and the file's SHA-256.
 
+### An FDSN event service's text export (e.g. SED's)
+
+Other agencies' FDSN event services give their catalogs in the FDSN text format (`format=text`): a header line
+`#EventID|Time|Latitude|Longitude|Depth/km|Author|Catalog|Contributor|ContributorID|MagType|Magnitude|...`, then one
+`|`-separated line per event. Pass such a file with `--catalog-csv` as well; the package recognizes it by its first
+line. For example, the Swiss Seismological Service (SED):
+
+```text
+https://eida.ethz.ch/fdsnws/event/1/query?starttime=2026-09-01&latitude=46.2909&longitude=7.1762&maxradius=0.02698&eventtype=earthquake&format=text&orderby=time-asc
+```
+
+The event ids are the service's own (SED's: `smi:ch.ethz.sed/sc25a/Event/2026uxrysn`), and they choose the pick
+service (below). Times are UTC. The [Les Diablerets example](examples/lesdiablerets2026.md) uses SED's.
+
 ### A query by box and time
 
 ```bash
@@ -49,6 +63,7 @@ solution.
 |---|---|---|
 | `nc`, `bk` (Northern California) | NCEDC | San Ramon 2015, Pinnacles 2026, Redwood Valley 2026 |
 | `ci` (Southern California) | SCEDC | Manhattan Beach 2026 |
+| `smi:ch.ethz.sed/` (SED's ids, from an FDSN text export) | ETH (SED's event service) | Les Diablerets 2026 |
 | anything else | name one with `--picks-service` | — |
 
 USGS ComCat itself serves no picks over FDSN, so a catalog's picks must come from the network that made it. Each pick
@@ -96,16 +111,25 @@ is NCEDC; use SCEDC for Southern California. These two are tested; others should
 been tried. Requests go in bulk (40 sensors at a time, at most two at once), to be
 gentle on the data centre.
 
+For Europe, `--data-service eida-routing` asks each network's own EIDA data centre (ETH for the Swiss networks,
+RESIF for the French, INGV for the Italian, ...) through ObsPy's routing client; `iris-federator` does the same
+through IRIS's federator. The single EIDA federator (`EIDA`) answered "no data" for the Swiss networks' waveforms of
+2026 (checked 4 December 2026) while ETH served them. Networks whose data are restricted (e.g. the temporary Swiss
+network 9S) give no waveforms; the sensors without data are listed per event in `FDSN.done.json`. Tested on the
+[Les Diablerets example](examples/lesdiablerets2026.md).
+
 ## The waveforms
 
 For every event and every used sensor:
 
 1. **The window:** from 240 s before the origin to 360 s after it (`--pre`, `--post`).
-2. **One gap-free stretch** shared by the three components (the one that covers the origin, else the longest); a
+2. **A sensor whose metadata have no channel at the origin time** (a gap between two channel epochs) is left out of
+   that event only, and listed in its `FDSN.done.json`.
+3. **One gap-free stretch** shared by the three components (the one that covers the origin, else the longest); a
    sensor whose components share less than 30 s is skipped.
-3. **Divided by the signed sensitivity** of each channel, so polarity is right even for negative-gain channels.
-4. **Rotated to Z/N/E** with the metadata's azimuth and dip.
-5. **Written as SAC** with station and event coordinates, at the native sampling rate.
+4. **Divided by the signed sensitivity** of each channel, so polarity is right even for negative-gain channels.
+5. **Rotated to Z/N/E** with the metadata's azimuth and dip.
+6. **Written as SAC** with station and event coordinates, at the native sampling rate.
 
 `--fetch-workers` (2) events are downloaded at a time. A finished event is marked by `FDSN.done.json`, which also
 lists the sensors without data; a rerun skips finished events.
