@@ -1,5 +1,6 @@
-"""Geometry for the Ocotillo 2026 example: positions from the relocated hypocenter of the ML 3.64, the two bursts, the
-ML 3.64's nodal planes, plane coordinates, faulting style, and mechanisms drawn in map view or in a vertical section.
+"""Geometry for the Ocotillo 2026 example: positions from the relocated hypocenter of the ML 3.64, the three bursts,
+the nodal planes of the ML 3.61, ML 3.64 and ML 3.77, plane coordinates, faulting style, and mechanisms drawn in map
+view or in a vertical section.
 
 Frame: east, north, down (km) from the relocated hypocenter (HypoDD dt.cc) of the ML 3.64 of 1 December 2026.
 Plane coordinates of a plane (strike, dip) through a point: along = toward the strike, downdip = down the dip,
@@ -20,18 +21,25 @@ KCR = REPO / "external" / "PocketQuake" / "external" / "korea-cluster-relocation
 NAME = "ocotillo2026a"
 RUN_DIR = KCR / "pipeline" / "runs" / NAME
 WORK = REPO / "work" / NAME
-MAINSHOCK = "ci41584152"                 # ML 3.64, 2026-12-01 22:52:56 UTC
-FIRST = "ci41580392"                     # ML 3.61, 2026-11-26 07:20:40 UTC, 5.6 days earlier
-# SCSN's automatic first-motion solutions (ComCat, scsn_mechanisms.csv) of the two ML 3.6 events: both nodal planes
+ML361 = "ci41580392"                     # ML 3.61, 2026-11-26 07:20:40 UTC
+ML364 = "ci41584152"                     # ML 3.64, 2026-12-01 22:52:56 UTC, 5.6 days later: the origin of the frame
+ML377 = "ci41584856"                     # ML 3.77, 2026-12-03 20:22:24 UTC, 1.9 days later: the largest event
+BIG = {ML361: "ML 3.61", ML364: "ML 3.64", ML377: "ML 3.77"}
+# SCSN's automatic first-motion solutions (ComCat, scsn_mechanisms.csv) of the three events: both nodal planes
 PLANES = {"NE plane": (40.0, 89.0, -1.0), "NW plane": (130.0, 89.0, -179.0)}            # of the ML 3.64
-FIRST_PLANES = {"NE plane": (56.0, 84.0, -8.0), "NW plane": (147.0, 82.0, -174.0)}      # of the ML 3.61
+ML361_PLANES = {"NE plane": (56.0, 84.0, -8.0), "NW plane": (147.0, 82.0, -174.0)}      # of the ML 3.61
+ML377_PLANES = {"NE plane": (45.0, 84.0, -2.0), "NW plane": (135.0, 88.0, -174.0)}      # of the ML 3.77
 SCSN_FM = PLANES["NE plane"]
 SEED = 20261204
 RELOC_COLS = ["id", "lat", "lon", "depth", "x", "y", "z", "ex", "ey", "ez", "yr", "mo", "dy", "hr", "mi",
               "sc", "mag", "nccp", "nccs", "nctp", "ncts", "rcc", "rct", "cid"]
-# the two bursts, by catalog time (UTC): 26-28 November (the ML 3.61 and the events around it), and the ML 3.64 and
-# after; the rest (two events on 8 November, one on 1 December 3.5 km to the north-west) is 'other'
-NOV, DEC_START = (pd.Timestamp("2026-11-26"), pd.Timestamp("2026-11-29")), pd.Timestamp("2026-12-01 22:52:56")
+# the three bursts, by catalog time (UTC): burst 1, 26-28 November (the ML 3.61 and the events around it); burst 2,
+# the ML 3.64 until the ML 3.77; burst 3, the ML 3.77 and after. The rest (two events on 8 November, one on 1 December
+# 3.5 km to the north-west) is 'other'
+NOV = (pd.Timestamp("2026-11-26"), pd.Timestamp("2026-11-29"))
+BURST2_START, BURST3_START = pd.Timestamp("2026-12-01 22:52:56"), pd.Timestamp("2026-12-03 20:22:24")
+BURSTS = ("burst 1", "burst 2", "burst 3")
+BURST_EVENT = {"burst 1": ML361, "burst 2": ML364, "burst 3": ML377}
 
 
 # ---------------------------------------------------------------- run folders
@@ -78,9 +86,11 @@ def reloc(run_dir, cat, branch="02.dt.cc"):
 
 
 def burst(t):
-    """'November' (26-28 November), 'December' (the ML 3.64 and after) or 'other', by catalog time."""
+    """'burst 1' (26-28 November), 'burst 2' (the ML 3.64 until the ML 3.77), 'burst 3' (the ML 3.77 and after) or
+    'other', by catalog time."""
     t = pd.Timestamp(t)
-    return "December" if t >= DEC_START else "November" if NOV[0] <= t < NOV[1] else "other"
+    return ("burst 3" if t >= BURST3_START else "burst 2" if t >= BURST2_START
+            else "burst 1" if NOV[0] <= t < NOV[1] else "other")
 
 
 def positions(run_dir=RUN_DIR, work=WORK):
@@ -90,11 +100,11 @@ def positions(run_dir=RUN_DIR, work=WORK):
     work = Path(work)
     cat = pd.read_csv(work / "event_catalog.csv")
     cc = reloc(run_dir, cat)
-    i = int(np.flatnonzero(cc.event.values == MAINSHOCK)[0])
+    i = int(np.flatnonzero(cc.event.values == ML364)[0])
     X = enu(cc.lat, cc.lon, cc.depth, float(cc.lat[i]), float(cc.lon[i]))
     X -= X[i]
     c = cat.set_index("source_id")
-    t0 = pd.Timestamp(c.loc[MAINSHOCK, "time"]).tz_localize(None)
+    t0 = pd.Timestamp(c.loc[ML364, "time"]).tz_localize(None)
     d = pd.DataFrame(X, columns=["east", "north", "down"])
     d["event"], d["lat"], d["lon"], d["depth"] = cc.event.values, cc.lat.values, cc.lon.values, cc.depth.values
     d["time"] = cc.time.values

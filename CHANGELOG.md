@@ -5,6 +5,13 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
 
 ## Unreleased
 
+- **`examples/ocotillo2026/` updated to snapshot B:** 49 events to 3 Dec 2026 23:25 UTC, added to snapshot A with
+  `--augment` (`./examples/ocotillo2026.sh augment [apply]`, `comcat_sequence_b.csv`). The ML 3.77 of 3 December
+  starts a third burst. `check.py`, `geometry.py` and `figure.py` handle three bursts and the ML 3.77's own nodal
+  planes; `reference.json` holds 129 quantities. `scsn_mechanisms.csv` was retrieved again with snapshot B
+  (30 events). The figures, the notebook, the relocated catalog, the README, the documentation page and the 3-D view
+  show snapshot B. The augmentation solved its bootstrap replicas with LSQR (its SVD probe took over 30 s); re-solving
+  120 dt.cc replicas with SVD widened the error bars by 3 % (horizontal) and 9 % (depth) and changed no result.
 - **Catalogs in an FDSN event service's text format** (e.g. SED's, `format=text`) are read by `--catalog-csv`, as
   ComCat CSV exports are. Events with SED's ids (`smi:ch.ethz.sed/...`) take their picks from SED's event service
   (`ETH`); the catalog's magnitudes are named after its agency (SED's MLhc), not always ComCat's.

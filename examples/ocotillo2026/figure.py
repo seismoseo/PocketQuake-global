@@ -7,14 +7,15 @@ ocotillo2026_overview.png
   fault traces (vermilion: the Coyote Mountain section of the Elsinore fault zone); (c, d) true-scale sections through
   the ML 3.64's relocated hypocenter, along and across the strike of its NE nodal plane (SCSN's first motions).
 ocotillo2026_bursts.png
-  the two bursts close up, in metres from the ML 3.64's relocated hypocenter (events with cross-correlation data):
-  (a) map, with the ML 3.64's two nodal planes through its hypocenter and the mapped traces at the surface above;
-  (b) the section across the NE plane and (c) across the NW plane, where each plane is the vertical line through 0;
-  (d) height above the ML 3.64 against hours after each burst's ML 3.6. Bars: the 95 % bootstrap errors.
+  the three bursts close up, in metres from the ML 3.64's relocated hypocenter (events with cross-correlation data):
+  (a) map, with the ML 3.64's two nodal planes through its hypocenter, the ML 3.77's through its own, and the mapped
+  traces at the surface above; (b) the section across the ML 3.64's NE plane and (c) across its NW plane, where that
+  plane is the vertical line through 0 and the ML 3.77's matching plane is drawn through the ML 3.77; (d) height above
+  the ML 3.64 against hours after each burst's event. Bars: the 95 % bootstrap errors.
 ocotillo2026_mechanisms.png
   the reliable mechanisms (SKHASH quality A or B, one solution): (a) map (lower hemisphere), (b) the section across
-  the NE plane (the hemisphere behind the section), coloured by class against SCSN's solution of the ML 3.64; (c) the
-  two ML 3.6 events' solutions, SCSN's automatic first motions and this run's.
+  the ML 3.64's NE plane (the hemisphere behind the section), coloured by class against SCSN's solution of the ML 3.64;
+  (c) the three burst events' solutions, SCSN's automatic first motions and this run's.
 """
 from __future__ import annotations
 
@@ -37,9 +38,10 @@ import matplotlib.pyplot as plt                        # noqa: E402
 import matplotlib.ticker                               # noqa: E402
 from matplotlib.lines import Line2D                    # noqa: E402
 
-BURST = {"November": "#0072B2", "December": "#D55E00", "other": "0.6"}
-BURST_NAME = {"November": "26–28 November (ML 3.61)", "December": "1–2 December (ML 3.64)", "other": "Other events"}
-CM = "#D55E00"                                          # the Coyote Mountain section's traces
+BURST = {"burst 1": "#0072B2", "burst 2": "#D55E00", "burst 3": "#009E73", "other": "0.6"}
+BURST_NAME = {"burst 1": "Burst 1, 26–28 November (ML 3.61)", "burst 2": "Burst 2, 1–2 December (ML 3.64)",
+              "burst 3": "Burst 3, 3 December (ML 3.77)", "other": "Other events"}
+CM = "#CC79A7"                                          # the Coyote Mountain section's traces
 SCSN = "0.55"
 CLS = {"like the ML 3.64": "#0072B2", "other strike-slip or oblique": "#E69F00", "normal": "#009E73", "reverse": "#CC79A7"}
 PLS = {"NE plane": ("k", "-", 1.1), "NW plane": ("k", (0, (4, 2)), 1.0)}
@@ -93,7 +95,7 @@ def overview(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     ax.scatter(sta.Longitude, sta.Latitude, marker="^", s=34, color="w", edgecolor="k", lw=0.7, zorder=4)
     for r in sta.itertuples():
         ax.text(r.Longitude + 0.02, r.Latitude, r.Code, ha="left", va="center", fontsize=5.2, zorder=5)
-    ax.plot(h["lon"], h["lat"], marker="*", ms=11, color=BURST["December"], mec="k", mew=0.5, zorder=6)
+    ax.plot(h["lon"], h["lat"], marker="*", ms=11, color=BURST["burst 2"], mec="k", mew=0.5, zorder=6)
     pad = 0.1
     ax.set_xlim(sta.Longitude.min() - pad, sta.Longitude.max() + pad)
     ax.set_ylim(sta.Latitude.min() - pad, sta.Latitude.max() + pad)
@@ -112,7 +114,7 @@ def overview(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
                label=f"SCSN catalog (ComCat): {len(cat)}")
     bx.scatter(pos.lon, pos.lat, s=_size(pos.magnitude), color="#0072B2", edgecolor="none", alpha=0.85, zorder=3,
                label=f"This run (HypoDD dt.cc): {len(pos)}")
-    bx.plot(h["lon"], h["lat"], marker="*", ms=12, color=BURST["December"], mec="k", mew=0.5, zorder=6, ls="",
+    bx.plot(h["lon"], h["lat"], marker="*", ms=12, color=BURST["burst 2"], mec="k", mew=0.5, zorder=6, ls="",
             label="ML 3.64 (relocated)")
     a, st = unit(toward), unit(strike)
     for p, q, lab in ((-6 * a, 6 * a, ("A", "A′")), (-6 * st, 6 * st, ("B", "B′"))):
@@ -132,7 +134,7 @@ def overview(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
                                                   (fig.add_subplot(gs[1, 1]), C @ a, O @ a, f"Across strike, toward {toward:.0f}° (km); A to A′", (-8, 8)))):
         ax_.scatter(x_c, -zc, s=_size(cat.magnitude), facecolor="none", edgecolor=SCSN, lw=0.6, zorder=2)
         ax_.scatter(x_o, -zo, s=_size(pos.magnitude), color="#0072B2", edgecolor="none", alpha=0.85, zorder=3)
-        ax_.plot(0, -h["depth_km"], marker="*", ms=12, color=BURST["December"], mec="k", mew=0.5, zorder=6)
+        ax_.plot(0, -h["depth_km"], marker="*", ms=12, color=BURST["burst 2"], mec="k", mew=0.5, zorder=6)
         ax_.set_xlim(*lim)
         ax_.set_ylim(-16, 0.5)
         t = np.arange(-16, 1, 4)
@@ -153,25 +155,34 @@ def overview(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     return _save(fig, out_dir, work, "ocotillo2026_overview.png")
 
 
+def apparent_trace(sdr, toward, x0, z0, x):
+    """The trace of a plane (strike, dip) through a point at (x0 along `toward`, depth z0) in the vertical section
+    toward `toward`, at that point's own position along the section's normal: depths (same units) at x."""
+    n = G.plane_basis(*sdr[:2])[2]
+    return z0 - (n[:2] @ unit(toward)) / n[2] * (np.asarray(x, float) - x0)
+
+
 def bursts(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
-    """The two bursts close up (m from the ML 3.64's relocated hypocenter): map, the sections across each nodal plane,
-    and depth against time; 95 % bootstrap error bars."""
+    """The three bursts close up (m from the ML 3.64's relocated hypocenter): map, the sections across each of the
+    ML 3.64's nodal planes, and depth against time; 95 % bootstrap error bars."""
     style()
     pos = G.positions(run_dir, work)
     h = pos.attrs["hypocenter"]
     d = pos[pos.cc_data & (pos.burst != "other")].copy()
     X = d[["east", "north", "down"]].values * 1e3
+    p = pos.set_index("event")
+    X77 = p.loc[G.ML377, ["east", "north", "down"]].values.astype(float) * 1e3
     kx = 111.195 * np.cos(np.radians(h["lat"]))
-    fig = plt.figure(figsize=(7.4, 11.4))
-    gs = fig.add_gridspec(3, 2, height_ratios=[1.0, 0.82, 0.5], hspace=0.36, wspace=0.28)
-    big = {G.FIRST: "ML 3.61", G.MAINSHOCK: "ML 3.64"}
+    fig = plt.figure(figsize=(7.4, 12.6))
+    gs = fig.add_gridspec(3, 2, height_ratios=[1.0, 1.05, 0.55], hspace=0.36, wspace=0.28)
+    C77 = BURST["burst 3"]
 
     def dots(ax, x, y, ex, ey):
-        for b in ("November", "December"):
-            k = (d.burst == b).values & ~d.event.isin(big).values
+        for b in G.BURSTS:
+            k = (d.burst == b).values & ~d.event.isin(G.BIG).values
             ax.errorbar(x[k], y[k], xerr=ex[k], yerr=ey[k], fmt="none", ecolor=BURST[b], elinewidth=0.6, alpha=0.6, zorder=2)
             ax.scatter(x[k], y[k], s=_size(d.magnitude[k]), color=BURST[b], edgecolor="k", lw=0.3, zorder=3)
-        for e in big:
+        for e in G.BIG:
             k = (d.event == e).values
             b = d.burst[k].iloc[0]
             ax.errorbar(x[k], y[k], xerr=ex[k], yerr=ey[k], fmt="none", ecolor="k", elinewidth=0.8, zorder=4)
@@ -186,6 +197,8 @@ def bursts(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     for name, sdr in G.PLANES.items():
         col, ls, lw = PLS[name]
         ax.plot(r * unit(sdr[0])[0], r * unit(sdr[0])[1], color=col, ls=ls, lw=lw, zorder=1)
+    for name, sdr in G.ML377_PLANES.items():
+        ax.plot(X77[0] + r * unit(sdr[0])[0], X77[1] + r * unit(sdr[0])[1], color=C77, ls=PLS[name][1], lw=PLS[name][2], zorder=1)
     dots(ax, X[:, 0], X[:, 1], d.ex95.values, d.ey95.values)
     ax.set_xlim(-600, 600)
     ax.set_ylim(-450, 550)
@@ -193,14 +206,18 @@ def bursts(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     ax.set_xlabel("East of the ML 3.64 (m)")
     ax.set_ylabel("North (m)")
     letter(ax, "a")
-    hd = [Line2D([], [], marker="o", ls="", ms=6, mfc=BURST[b], mec="k", mew=0.3, label=BURST_NAME[b]) for b in ("November", "December")]
-    hd += [Line2D([], [], marker="*", ls="", ms=12, mfc="w", mec="k", label="The two ML 3.6 events"),
-           Line2D([], [], color="k", lw=1.1, label=f"ML 3.64's NE plane, {G.PLANES['NE plane'][0]:.0f}/{G.PLANES['NE plane'][1]:.0f} (SCSN)"),
-           Line2D([], [], color="k", ls=(0, (4, 2)), lw=1.0, label=f"ML 3.64's NW plane, {G.PLANES['NW plane'][0]:.0f}/{G.PLANES['NW plane'][1]:.0f} (SCSN)"),
-           Line2D([], [], color=CM, lw=1.0, label="Coyote Mountain section traces, at the surface 12.6 km above")]
-    ax.legend(handles=hd, loc="lower center", bbox_to_anchor=(0.5, 1.06), ncol=2, fontsize=7,
+    pl = lambda P, nm: f"{P[nm][0]:.0f}/{P[nm][1]:.0f}"
+    hd = [Line2D([], [], marker="o", ls="", ms=6, mfc=BURST[b], mec="k", mew=0.3, label=BURST_NAME[b]) for b in G.BURSTS]
+    hd += [Line2D([], [], marker="*", ls="", ms=12, mfc="w", mec="k", label="The three burst events"),
+           Line2D([], [], color="k", lw=1.1, label=f"ML 3.64's NE plane, {pl(G.PLANES, 'NE plane')} (SCSN)"),
+           Line2D([], [], color="k", ls=(0, (4, 2)), lw=1.0, label=f"ML 3.64's NW plane, {pl(G.PLANES, 'NW plane')} (SCSN)"),
+           Line2D([], [], color=C77, lw=1.1, label=f"ML 3.77's NE plane, {pl(G.ML377_PLANES, 'NE plane')} (SCSN)"),
+           Line2D([], [], color=C77, ls=(0, (4, 2)), lw=1.0, label=f"ML 3.77's NW plane, {pl(G.ML377_PLANES, 'NW plane')} (SCSN)"),
+           Line2D([], [], color=CM, lw=1.0, label=f"Coyote Mountain section traces, at the surface {h['depth_km']:.1f} km above")]
+    ax.legend(handles=hd, loc="lower center", bbox_to_anchor=(0.5, 1.05), ncol=2, fontsize=7,
               title="Events with cross-correlation data; bars: 95 % bootstrap errors", title_fontsize=7)
-    # (b, c) across each plane: that plane is the vertical line through 0
+    # (b, c) across each of the ML 3.64's planes: that plane is the vertical line through 0; the ML 3.77's matching
+    # plane is drawn through the ML 3.77, at its own position along the section's normal
     for k, name in enumerate(("NE plane", "NW plane")):
         sdr = G.PLANES[name]
         toward = (sdr[0] + 90) % 360
@@ -208,21 +225,23 @@ def bursts(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
         ex = np.hypot(d.ex95.values * unit(toward)[0], d.ey95.values * unit(toward)[1])
         bx = fig.add_subplot(gs[1, k])
         bx.axvline(0, color="k", ls=PLS[name][1], lw=PLS[name][2], zorder=1)
+        xs = np.array([-450.0, 450.0])
+        bx.plot(xs, -apparent_trace(G.ML377_PLANES[name], toward, X77[:2] @ unit(toward), X77[2], xs), color=C77,
+                ls=PLS[name][1], lw=PLS[name][2], zorder=1)
         dots(bx, x, -X[:, 2], ex, d.ez95.values)
         bx.set_xlim(-450, 450)
-        bx.set_ylim(-500, 400)
+        bx.set_ylim(-700, 400)
         bx.set_aspect("equal")
-        bx.set_xlabel(f"Across the {name}, toward {toward:.0f}° (m)")
+        bx.set_xlabel(f"Across the ML 3.64's {name}, toward {toward:.0f}° (m)")
         bx.set_ylabel("Above the ML 3.64 (m)" if k == 0 else "")
-        bx.set_title(f"Section across the {name} ({sdr[0]:.0f}°)", fontsize=8.5)
+        bx.set_title(f"Across the {name}s ({sdr[0]:.0f}° and {G.ML377_PLANES[name][0]:.0f}°)", fontsize=8.5, loc="right")
         letter(bx, "bc"[k])
-    # (d) depth against time after each burst's ML 3.6
+    # (d) depth against time after each burst's event
     cx = fig.add_subplot(gs[2, :])
-    p = pos.set_index("event")
-    for b, e0 in (("November", G.FIRST), ("December", G.MAINSHOCK)):
+    for b in G.BURSTS:
         x = d[d.burst == b]
-        hrs = (pd.to_datetime(x.time) - pd.Timestamp(p.loc[e0, "time"])).dt.total_seconds() / 3600
-        k = x.event.isin(big).values
+        hrs = (pd.to_datetime(x.time) - pd.Timestamp(p.loc[G.BURST_EVENT[b], "time"])).dt.total_seconds() / 3600
+        k = x.event.isin(G.BIG).values
         cx.errorbar(hrs, -x.down * 1e3, yerr=x.ez95, fmt="none", ecolor=BURST[b], elinewidth=0.6, alpha=0.6, zorder=2)
         cx.scatter(hrs[~k], -x.down[~k] * 1e3, s=_size(x.magnitude[~k]), color=BURST[b], edgecolor="k", lw=0.3, zorder=3)
         cx.scatter(hrs[k], -x.down[k] * 1e3, marker="*", s=230, color=BURST[b], edgecolor="k", lw=0.6, zorder=5)
@@ -232,8 +251,8 @@ def bursts(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     cx.set_xticks(ticks)
     cx.set_xticklabels([f"{v:g}" for v in ticks])
     cx.set_xlim(-1.5, 60)
-    cx.set_ylim(-450, 400)
-    cx.set_xlabel("Hours after the burst's ML 3.6 (logarithmic beyond 0.1 h)")
+    cx.set_ylim(-700, 400)
+    cx.set_xlabel("Hours after the burst's event (logarithmic beyond 0.1 h)")
     cx.set_ylabel("Above the ML 3.64 (m)")
     cx.text(0.99, 0.04, "Dashed: each burst's mean depth", transform=cx.transAxes, ha="right", va="bottom", fontsize=7)
     letter(cx, "d")
@@ -259,10 +278,10 @@ def mechanisms(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     style()
     pos = G.positions(run_dir, work)
     mech = mechanisms_table(run_dir, work, pos)
-    big = mech.event.isin([G.FIRST, G.MAINSHOCK]).values
+    big = mech.event.isin(list(G.BIG)).values
     toward = (G.PLANES["NE plane"][0] + 90) % 360
-    fig = plt.figure(figsize=(7.4, 8.8))
-    ax = fig.add_axes([0.10, 0.46, 0.86, 0.40])
+    fig = plt.figure(figsize=(7.4, 9.6))
+    ax = fig.add_axes([0.10, 0.50, 0.86, 0.37])
     r = np.array([-600, 600])
     for name, sdr in G.PLANES.items():
         col, ls, lw = PLS[name]
@@ -282,9 +301,9 @@ def mechanisms(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
     hd += [Line2D([], [], color="k", lw=1.1, label="ML 3.64's NE plane (SCSN)"),
            Line2D([], [], color="k", ls=(0, (4, 2)), lw=1.0, label="ML 3.64's NW plane (SCSN)")]
     ax.legend(handles=hd, loc="lower center", bbox_to_anchor=(0.5, 1.04), ncol=2, fontsize=7,
-              title="SKHASH, quality A or B with one solution; large: the two ML 3.6 events; lower hemisphere",
+              title="SKHASH, quality A or B with one solution; large: the ML 3.61, ML 3.64 and ML 3.77; lower hemisphere",
               title_fontsize=7)
-    bx = fig.add_axes([0.09, 0.03, 0.42, 0.34])
+    bx = fig.add_axes([0.09, 0.03, 0.42, 0.40])
     bx.axvline(0, color="k", lw=1.1, zorder=1)
     for i, m in enumerate(mech.itertuples()):
         x = np.array([m.east, m.north]) @ unit(toward) * 1e3
@@ -292,22 +311,22 @@ def mechanisms(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):
         bx.add_collection(beach(G.section_view((m.strike, m.dip, m.rake), toward), xy=(x, -m.down * 1e3), width=w,
                                 facecolor=CLS[m.cls], edgecolor="k", linewidth=0.8 if big[i] else 0.4, zorder=6 if big[i] else 5))
     bx.set_xlim(-450, 450)
-    bx.set_ylim(-500, 400)
+    bx.set_ylim(-700, 400)
     bx.set_aspect("equal")
     bx.set_xlabel(f"Across the NE plane, toward {toward:.0f}° (m)")
     bx.set_ylabel("Above the ML 3.64 (m)")
     bx.text(0.97, 0.03, "Seen from the side:\nthe hemisphere\nbehind the section", transform=bx.transAxes, ha="right", va="bottom", fontsize=7)
     letter(bx, "b")
-    solutions_grid(fig.add_axes([0.58, 0.03, 0.40, 0.34]))
+    solutions_grid(fig.add_axes([0.58, 0.03, 0.40, 0.40]))
     return _save(fig, out_dir, work, "ocotillo2026_mechanisms.png")
 
 
 def solutions_grid(cx):
-    """(c) The two ML 3.6 events: SCSN's automatic first-motion solution and SKHASH's (this run), lower hemisphere."""
+    """(c) The three burst events: SCSN's automatic first-motion solution and SKHASH's (this run), lower hemisphere."""
     from obspy.imaging.beachball import beach
     fm = G.mechanisms().set_index("event")
     sm = G.scsn_mechanisms()
-    for j, (e, lab) in enumerate(((G.FIRST, "ML 3.61, 26 Nov"), (G.MAINSHOCK, "ML 3.64, 1 Dec"))):
+    for j, (e, lab) in enumerate(((G.ML361, "ML 3.61, 26 Nov"), (G.ML364, "ML 3.64, 1 Dec"), (G.ML377, "ML 3.77, 3 Dec"))):
         y = 1.0 - j * 1.25
         cx.text(-0.15, y, lab, ha="right", va="center", fontsize=7.5, rotation=90)
         for i, (who, sdr, col) in enumerate((("SCSN", tuple(sm.loc[e, ["np1_strike", "np1_dip", "np1_rake"]]), "0.35"),
@@ -316,11 +335,11 @@ def solutions_grid(cx):
             cx.add_collection(beach(sdr, xy=(x, y), width=0.85, facecolor=col, edgecolor="k", linewidth=0.6))
             cx.text(x, y - 0.5, f"{who}\n{sdr[0]:.0f}/{sdr[1]:.0f}/{sdr[2]:.0f}", ha="center", va="top", fontsize=6.8)
     cx.set_xlim(-0.3, 2.4)
-    cx.set_ylim(-0.95, 1.5)
+    cx.set_ylim(-2.2, 1.5)
     cx.set_aspect("equal")
     cx.axis("off")
     cx.text(0.0, 1.0, "(c)", transform=cx.transAxes, ha="left", va="bottom", fontsize=10, fontweight="bold")
-    cx.text(0.12, 1.0, "The two ML 3.6 events (lower hemisphere)", transform=cx.transAxes, ha="left", va="bottom", fontsize=7.5)
+    cx.text(0.12, 1.0, "The three burst events (lower hemisphere)", transform=cx.transAxes, ha="left", va="bottom", fontsize=7.5)
 
 
 def draw(run_dir=G.RUN_DIR, work=G.WORK, out_dir=None):

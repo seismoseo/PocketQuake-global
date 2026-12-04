@@ -18,6 +18,8 @@ COLUMNS = ["event", "time", "magnitude", "magnitude_type", "comcat_latitude", "c
     # snapshot C; the run also keeps ci41582360, an event of snapshot B that ComCat deleted later (augmentation is additive)
     ("manhattanbeach2026", "comcat_sequence_c.csv", (165, 165, 162, 159), {"ci41582360"}),
     ("redwoodvalley2026", "comcat_sequence.csv", (381, 380, 335, 359), set()),
+    # snapshot B, added to snapshot A with --augment
+    ("ocotillo2026", "comcat_sequence_b.csv", (49, 49, 47, 48), set()),
 ])
 def test_relocated_catalog(name, catalog, counts, extra):
     f = pd.read_csv(EX / name / f"{name}_relocated.csv")

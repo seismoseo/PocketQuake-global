@@ -1,0 +1,11 @@
+{
+  "url": "https://earthquake.usgs.gov/fdsnws/event/1/query?format=csv&latitude=32.87483&longitude=-116.22217&maxradiuskm=10&starttime=2026-11-01T22%3A52%3A56.180Z&endtime=2026-12-03T23%3A25%3A58Z&eventtype=earthquake&orderby=time-asc&limit=20000",
+  "http_status": 200,
+  "retrieved_utc": "2026-12-03T23:26:00+00:00",
+  "events": 49,
+  "last_event_utc": "2026-12-03T23:00:03.570Z",
+  "cutoff_utc": "2026-12-03T23:25:58Z",
+  "file": "comcat_sequence_b.csv",
+  "bytes": 9305,
+  "sha256": "059a76b18af5654f8315138b481b901c5a26b6c85f2f9001a8206d1c9644aa2e"
+}

@@ -8,19 +8,22 @@ Groups (this folder's README):
                      median RMS; dt.cc bootstrap 95 % half-widths (median)
   vs_scsn            the dt.cc relocation against SCSN's catalog (ComCat): median offset, and centroid-removed median
                      differences
-  pair               the two ML 3.6 events (ci41580392, ci41584152): days apart; their distance in the dt.cc relocation
-                     (3-D, horizontal, depth of the second minus the first), with its 95 % range over the 1,000
-                     bootstrap replicas; the same distance in SCSN's catalog
-  bursts             26-28 November and 1-2 December (the ML 3.64 and after), events with cross-correlation data: the
-                     December centroid minus the November one (east, north, down; 95 % range over the replicas); the
-                     median distance of each burst's events from its own ML 3.6
+  pairs              the three burst events, ML 3.61 (ci41580392), ML 3.64 (ci41584152) and ML 3.77 (ci41584856),
+                     two at a time: days apart; their distance in the dt.cc relocation (3-D, horizontal, depth of the
+                     later minus the earlier), with its 95 % range over the 1,000 bootstrap replicas; the same in SCSN's
+                     catalog
+  bursts             burst 1 (26-28 November), burst 2 (the ML 3.64 until the ML 3.77) and burst 3 (the ML 3.77 and
+                     after), events with cross-correlation data: each burst's centroid minus the one before (east, north,
+                     down; 95 % range of down over the replicas); the median distance of each burst's events from its
+                     own burst event
   mechanisms         SKHASH; reliable = quality A or B with one solution; faulting style; against SCSN's automatic
-                     first-motion solutions (scsn_mechanisms.csv); the two ML 3.6 events' own mechanisms
-  fault_plane        for each burst, its events after its ML 3.6 against that event's two SCSN nodal planes through its
-                     relocated hypocenter: median distance from each plane; the free plane through them (strike and dip
-                     16-84 % from 1,000 event resamples) and its angle to each nodal plane
-  elsinore           the mapped Coyote Mountain section of the Elsinore fault zone (usgs_qfaults.geojson) nearest the
-                     ML 3.64's relocated epicenter: distance, azimuth, local strike; its angle to each nodal plane
+                     first-motion solutions (scsn_mechanisms.csv); the three burst events' own mechanisms
+  fault_plane        for each burst event, the events of its burst after it against that event's two SCSN nodal planes
+                     through its relocated hypocenter: median distance from each plane; the free plane through them
+                     (strike and dip 16-84 % from 1,000 event resamples) and its angle to each nodal plane
+  elsinore           for the ML 3.64 and the ML 3.77, the mapped Coyote Mountain section of the Elsinore fault zone
+                     (usgs_qfaults.geojson) nearest the relocated epicenter: distance (m), azimuth, local strike; the event's
+                     relocated and SCSN depth; the trace's angle to each of the event's nodal planes
 --write-catalog writes this run's ocotillo2026_relocated.csv (one row per ComCat event).
 """
 from __future__ import annotations
@@ -113,44 +116,47 @@ def compute(run_dir=G.RUN_DIR, work=G.WORK):
                           dtcc_with_cc_data=int(((cc.nccp + cc.nccs) > 0).sum()),
                           hypoinverse_median_rms_s=round(float(s.rms.median()), 3),
                           dtcc_err95_median_m=[int(round(float(b[k].median()))) for k in ("ex95", "ey95", "ez95")])
-    lat0, lon0 = float(c.loc[G.MAINSHOCK, "latitude"]), float(c.loc[G.MAINSHOCK, "longitude"])
+    lat0, lon0 = float(c.loc[G.ML364, "latitude"]), float(c.loc[G.ML364, "longitude"])
     A = G.enu(cc.lat, cc.lon, cc.depth, lat0, lon0)
     res["vs_scsn"] = compared(A, G.enu(c.loc[cc.event, "latitude"], c.loc[cc.event, "longitude"], c.loc[cc.event, "depth"], lat0, lon0))
-    # the two ML 3.6 events
+    # the three burst events, two at a time
     pos = G.positions(run, work)
     p = pos.set_index("event")
     boot = G.bootstrap_positions(run, cat)
-    d = p.loc[G.MAINSHOCK, ["east", "north", "down"]].values - p.loc[G.FIRST, ["east", "north", "down"]].values
-    bd = boot[G.MAINSHOCK] - boot[G.FIRST]
-    sc = (G.enu(c.loc[G.MAINSHOCK, "latitude"], c.loc[G.MAINSHOCK, "longitude"], c.loc[G.MAINSHOCK, "depth"], lat0, lon0)
-          - G.enu(c.loc[G.FIRST, "latitude"], c.loc[G.FIRST, "longitude"], c.loc[G.FIRST, "depth"], lat0, lon0))[0]
+    xyz = lambda e: p.loc[e, ["east", "north", "down"]].values.astype(float)
+    scsn = lambda e: G.enu(c.loc[e, "latitude"], c.loc[e, "longitude"], c.loc[e, "depth"], lat0, lon0)[0]
     t = lambda e: pd.Timestamp(c.loc[e, "time"])
-    res["pair"] = dict(days_apart=round((t(G.MAINSHOCK) - t(G.FIRST)).total_seconds() / 86400, 2),
-                       dtcc_distance_m=int(round(float(np.linalg.norm(d)) * 1e3)),
-                       dtcc_distance_95_m=[int(round(v * 1e3)) for v in np.percentile(np.linalg.norm(bd, axis=1), [2.5, 97.5])],
-                       dtcc_horizontal_m=int(round(float(np.hypot(d[0], d[1])) * 1e3)),
-                       dtcc_horizontal_95_m=[int(round(v * 1e3)) for v in np.percentile(np.hypot(bd[:, 0], bd[:, 1]), [2.5, 97.5])],
-                       dtcc_second_deeper_m=int(round(float(d[2]) * 1e3)),
-                       dtcc_second_deeper_95_m=[int(round(v * 1e3)) for v in np.percentile(bd[:, 2], [2.5, 97.5])],
-                       scsn_distance_m=int(round(float(np.linalg.norm(sc)) * 1e3)),
-                       scsn_horizontal_m=int(round(float(np.hypot(sc[0], sc[1])) * 1e3)),
-                       scsn_second_deeper_m=int(round(float(sc[2]) * 1e3)))
-    # the two bursts
+    m95 = lambda v: [int(round(x * 1e3)) for x in np.percentile(v, [2.5, 97.5])]
+    res["pairs"] = {}
+    for key, e1, e2 in (("ml364_vs_ml361", G.ML361, G.ML364), ("ml377_vs_ml364", G.ML364, G.ML377),
+                        ("ml377_vs_ml361", G.ML361, G.ML377)):
+        d, bd, sc = xyz(e2) - xyz(e1), boot[e2] - boot[e1], scsn(e2) - scsn(e1)
+        res["pairs"][key] = dict(days_apart=round((t(e2) - t(e1)).total_seconds() / 86400, 2),
+                                 dtcc_distance_m=int(round(float(np.linalg.norm(d)) * 1e3)),
+                                 dtcc_distance_95_m=m95(np.linalg.norm(bd, axis=1)),
+                                 dtcc_horizontal_m=int(round(float(np.hypot(d[0], d[1])) * 1e3)),
+                                 dtcc_horizontal_95_m=m95(np.hypot(bd[:, 0], bd[:, 1])),
+                                 dtcc_later_deeper_m=int(round(float(d[2]) * 1e3)),
+                                 dtcc_later_deeper_95_m=m95(bd[:, 2]),
+                                 scsn_distance_m=int(round(float(np.linalg.norm(sc)) * 1e3)),
+                                 scsn_horizontal_m=int(round(float(np.hypot(sc[0], sc[1])) * 1e3)),
+                                 scsn_later_deeper_m=int(round(float(sc[2]) * 1e3)))
+    # the three bursts
     lk = pos[pos.cc_data]
-    nov, dec = lk[lk.burst == "November"], lk[lk.burst == "December"]
+    sets = {b: lk[lk.burst == b] for b in G.BURSTS}
     cen = lambda df, B: np.mean([B[e] for e in df.event], axis=0)            # (replica, 3) centroid per replica
-    dd = dec[["east", "north", "down"]].values.mean(0) - nov[["east", "north", "down"]].values.mean(0)
-    bdd = cen(dec, boot) - cen(nov, boot)
-    ext = lambda df, e0: int(round(float(np.median(np.linalg.norm(df[["east", "north", "down"]].values
-                                                                  - p.loc[e0, ["east", "north", "down"]].values.astype(float), axis=1))) * 1e3))
-    res["bursts"] = dict(november_events=int(len(nov)), december_events=int(len(dec)),
+    ext = lambda df, e0: int(round(float(np.median(np.linalg.norm(df[["east", "north", "down"]].values - xyz(e0), axis=1))) * 1e3))
+    res["bursts"] = dict(events={b: int(len(sets[b])) for b in G.BURSTS},
                          not_in_a_burst=sorted(pos[pos.burst == "other"].event),
-                         without_cc_data=sorted(pos[~pos.cc_data].event),
-                         december_minus_november_east_north_down_m=[int(round(v * 1e3)) for v in dd],
-                         december_deeper_95_m=[int(round(v * 1e3)) for v in np.percentile(bdd[:, 2], [2.5, 97.5])],
-                         december_horizontal_m=int(round(float(np.hypot(dd[0], dd[1])) * 1e3)),
-                         november_median_distance_from_ml361_m=ext(nov.query("event != @G.FIRST"), G.FIRST),
-                         december_median_distance_from_ml364_m=ext(dec.query("event != @G.MAINSHOCK"), G.MAINSHOCK))
+                         without_cc_data=sorted(pos[~pos.cc_data].event))
+    for b1, b2 in (("burst 1", "burst 2"), ("burst 2", "burst 3")):
+        dd = sets[b2][["east", "north", "down"]].values.mean(0) - sets[b1][["east", "north", "down"]].values.mean(0)
+        bdd = cen(sets[b2], boot) - cen(sets[b1], boot)
+        res["bursts"][f"{b2.replace(' ', '')}_minus_{b1.replace(' ', '')}"] = dict(
+            east_north_down_m=[int(round(v * 1e3)) for v in dd], deeper_95_m=m95(bdd[:, 2]),
+            horizontal_m=int(round(float(np.hypot(dd[0], dd[1])) * 1e3)))
+    res["bursts"]["median_distance_from_own_event_m"] = {
+        b: ext(sets[b][sets[b].event != G.BURST_EVENT[b]], G.BURST_EVENT[b]) for b in G.BURSTS}
     # mechanisms
     fm = G.mechanisms(run, work)
     rel = fm[fm.reliable].copy()
@@ -159,28 +165,34 @@ def compute(run_dir=G.RUN_DIR, work=G.WORK):
     sdr_s = lambda e: tuple(sm.loc[e, ["np1_strike", "np1_dip", "np1_rake"]])
     kg = [G.kagan((r.strike, r.dip, r.rake), sdr_s(r.event)) for r in rel.itertuples() if r.event in sm.index]
     one = lambda e: fm[fm.event == e].iloc[0]
+    sdr_k = lambda e: (one(e).strike, one(e).dip, one(e).rake)
     big = {}
-    for name, e in (("ml361", G.FIRST), ("ml364", G.MAINSHOCK)):
+    for name, e in (("ml361", G.ML361), ("ml364", G.ML364), ("ml377", G.ML377)):
         r = one(e)
         big[name] = dict(skhash=[float(r.strike), float(r.dip), float(r.rake)], quality=r.quality, polarities=int(r.num_p_pol),
-                         kagan_to_scsn_deg=round(G.kagan((r.strike, r.dip, r.rake), sdr_s(e)), 1))
-    r1, r2 = one(G.FIRST), one(G.MAINSHOCK)
+                         kagan_to_scsn_deg=round(G.kagan(sdr_k(e), sdr_s(e)), 1))
+    pairs = (("ml364_vs_ml361", G.ML361, G.ML364), ("ml377_vs_ml364", G.ML364, G.ML377), ("ml377_vs_ml361", G.ML361, G.ML377))
     res["mechanisms"] = dict(events=int(len(fm)), reliable=int(len(rel)),
                              reliable_by_style={k: int(v) for k, v in rel["style"].value_counts().items()},
                              scsn_solutions=int(len(sm)), reliable_vs_scsn_events=len(kg),
                              reliable_vs_scsn_median_kagan_deg=round(float(np.median(kg)), 1), **big,
-                             ml361_vs_ml364_kagan_deg=dict(skhash=round(G.kagan((r1.strike, r1.dip, r1.rake), (r2.strike, r2.dip, r2.rake)), 1),
-                                                           scsn=round(G.kagan(sdr_s(G.FIRST), sdr_s(G.MAINSHOCK)), 1)))
-    # the planes
+                             between_events_kagan_deg={k: dict(skhash=round(G.kagan(sdr_k(e1), sdr_k(e2)), 1),
+                                                               scsn=round(G.kagan(sdr_s(e1), sdr_s(e2)), 1))
+                                                       for k, e1, e2 in pairs})
+    # the planes: each burst event's aftershocks within its burst, against its own two nodal planes
     rng = np.random.default_rng(G.SEED)
-    after = lambda df, e0: df[df.time > p.loc[e0, "time"]].event.tolist()
-    res["fault_plane"] = dict(
-        december=plane_group(pos, after(dec, G.MAINSHOCK), G.PLANES, p.loc[G.MAINSHOCK, ["east", "north", "down"]].values.astype(float), rng),
-        november=plane_group(pos, after(nov, G.FIRST), G.FIRST_PLANES, p.loc[G.FIRST, ["east", "north", "down"]].values.astype(float), rng))
-    h = pos.attrs["hypocenter"]
-    dist, az, strike = G.nearest_trace(h["lat"], h["lon"])
-    res["elsinore"] = dict(nearest_trace_km=round(dist, 2), nearest_trace_azimuth_deg=round(az, 1), trace_strike_deg=round(strike, 1),
-                           angle_to_plane_strike_deg={nm: round(abs((sdr[0] - strike + 90) % 180 - 90), 1) for nm, sdr in G.PLANES.items()})
+    after = lambda b: sets[b][sets[b].time > p.loc[G.BURST_EVENT[b], "time"]].event.tolist()
+    res["fault_plane"] = {name: plane_group(pos, after(b), planes, xyz(G.BURST_EVENT[b]), rng)
+                          for name, b, planes in (("ml361", "burst 1", G.ML361_PLANES), ("ml364", "burst 2", G.PLANES),
+                                                  ("ml377", "burst 3", G.ML377_PLANES))}
+    res["elsinore"] = {}
+    for name, e, planes in (("ml364", G.ML364, G.PLANES), ("ml377", G.ML377, G.ML377_PLANES)):
+        dist, az, strike = G.nearest_trace(float(p.loc[e, "lat"]), float(p.loc[e, "lon"]))
+        res["elsinore"][name] = dict(nearest_trace_m=int(round(dist * 1e3)), nearest_trace_azimuth_deg=round(az, 1),
+                                     trace_strike_deg=round(strike, 1), relocated_depth_km=round(float(p.loc[e, "depth"]), 2),
+                                     scsn_depth_km=round(float(c.loc[e, "depth"]), 2),
+                                     angle_to_plane_strike_deg={nm: round(abs((sdr[0] - strike + 90) % 180 - 90), 1)
+                                                                for nm, sdr in planes.items()})
     return res
 
 

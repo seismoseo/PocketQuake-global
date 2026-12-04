@@ -289,10 +289,11 @@ the [documentation](https://pocketquake-global.readthedocs.io/en/latest/examples
 - **Redwood Valley 2026** ([`examples/redwoodvalley2026/`](examples/redwoodvalley2026/README.md)): 381 events over
   five months after the Mw 5.59 of 24 June 2026, located with NCSN's single Maacama model (`--velmodel ncsn:maa`).
   The aftershocks dip north-east beneath the creeping Maacama fault, not vertically.
-- **Ocotillo 2026** ([`examples/ocotillo2026/`](examples/ocotillo2026/README.md)): 26 events in two bursts after an
-  ML 3.61 on 26 November and an ML 3.64 on 1 December 2026, which are 111 m apart; SCEDC data and SCSN's model, as
-  for Manhattan Beach. The December burst lies 253 m below the November one, and its seven aftershocks follow the
-  north-east-striking plane of the ML 3.64's first-motion solution.
+- **Ocotillo 2026** ([`examples/ocotillo2026/`](examples/ocotillo2026/README.md)): 49 events in three bursts, each
+  starting with an ML 3.6–3.8 earthquake (26 November, 1 and 3 December 2026), the last added with `--augment`; SCEDC
+  data and SCSN's model, as for Manhattan Beach. Each burst lies deeper than the one before (by 198 m and 337 m), and
+  the ML 3.64's aftershocks follow the north-east-striking plane of its first-motion solution; the ML 3.77's follow
+  neither of its planes.
 
 ## Use
 

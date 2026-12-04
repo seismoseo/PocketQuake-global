@@ -52,14 +52,14 @@ EXAMPLES = {
         traces=("usgs_qfaults.geojson", "Maacama fault traces (USGS)"),
         camera=dict(x=1.03, y=-1.61, z=0.45)),        # from the SSE, along strike: the dips
     "ocotillo2026": dict(
-        title="Ocotillo 2026: 25 events in two nearby ML 3.6 bursts",
+        title="Ocotillo 2026: 48 events in three nearby bursts (snapshot B)",
         mainshock="ci41584152",                                      # the ML 3.64 of 1 December
         planes={"SCSN ML 3.64 plane, NE (40/89)": (40.0, 89.0),      # examples/ocotillo2026/geometry.py PLANES
                 "SCSN ML 3.64 plane, NW (130/89)": (130.0, 89.0)},
         traces=None,                                                 # the traces are 12 km above; see the map figure
         labels=dict(before="Before the ML 3.64", after="After the ML 3.64", main="ML {m:.2f}, 1 December",
                     after_bar="After the<br>ML 3.64"),
-        also={"ci41580392": "ML 3.61, 26 November"},
+        also={"ci41580392": "ML 3.61, 26 November", "ci41584856": "ML 3.77, 3 December"},
         min_plane_half_km=0.5, far_km=1.0,
         camera=dict(x=-1.25, y=-1.5, z=0.45)),       # from the SW, along the NE plane
     "lesdiablerets2026": dict(

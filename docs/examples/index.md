@@ -9,16 +9,16 @@ anything**.
 
 | | [Pinnacles](pinnacles2026.md) | [Manhattan Beach](manhattanbeach2026.md) | [Redwood Valley](redwoodvalley2026.md) | [Ocotillo](ocotillo2026.md) | [Les Diablerets](lesdiablerets2026.md) |
 |---|---|---|---|---|---|
-| role | the benchmark | a one-sided network; a growing sequence | a long sequence; a single-model region | two nearby ML 3.6 bursts | data outside the US (SED, EIDA); stations high above sea level |
-| mainshock | Mw 4.98, 20 Nov 2026 | Mw 5.01, 28 Nov 2026 | Mw 5.59, 24 Jun 2026 | ML 3.64, 1 Dec 2026 | ML 3.54, 22 Oct 2026 |
+| role | the benchmark | a one-sided network; a growing sequence | a long sequence; a single-model region | three nearby bursts, ML 3.61–3.77; a growing sequence | data outside the US (SED, EIDA); stations high above sea level |
+| mainshock | Mw 4.98, 20 Nov 2026 | Mw 5.01, 28 Nov 2026 | Mw 5.59, 24 Jun 2026 | ML 3.77, 3 Dec 2026 (after an ML 3.61 and an ML 3.64) | ML 3.54, 22 Oct 2026 |
 | setting | creeping San Andreas fault | thrust under the sea, offshore Los Angeles | strike-slip beside the creeping Maacama fault | strike-slip beneath the Elsinore fault zone | a strike-slip swarm in the western Swiss Alps |
-| events | 176 | 165 (three snapshots, `--augment`) | 381 over five months | 26 | 47 |
+| events | 176 | 165 (three snapshots, `--augment`) | 381 over five months | 49 (two snapshots, `--augment`) | 47 |
 | data centre | NCEDC | SCEDC | NCEDC | SCEDC | ETH, RESIF, INGV (EIDA) |
 | velocity model | NCSN, two models across the fault (`ncsn:gab`) | SCSN's Hadley-Kanamori (CSV) | NCSN, one model (`ncsn:maa`) | SCSN's Hadley-Kanamori (CSV) | Bagagli et al. (2025), surface 1.2 km above sea level (CSV) |
 | stations | 42 | 89, all on land | 28 | 32 | 62 |
 | P picks within 0.1 s of the analysts | 94 % | 83 % | 93 % | 97 % | 96 % |
-| relocated with cross-correlation | 172 of 176 | 159 of 165 | 359 of 381 | 25 of 26 | 42 of 47 (39 with cross-correlation data) |
-| median 95 % error (dt.cc; east, north, depth) | 9, 8, 21 m | 81, 65, 92 m | 15, 19, 40 m | 6, 6, 18 m | 4, 5, 22 m |
+| relocated with cross-correlation | 172 of 176 | 159 of 165 | 359 of 381 | 48 of 49 | 42 of 47 (39 with cross-correlation data) |
+| median 95 % error (dt.cc; east, north, depth) | 9, 8, 21 m | 81, 65, 92 m | 15, 19, 40 m | 5, 5, 12 m | 4, 5, 22 m |
 | checked against | LDEO's real-time DD catalog, the fault trace | SCSN's catalog, USGS moment tensors | LDEO's real-time DD catalog, mapped fault traces | SCSN's catalog and first-motion mechanisms, mapped fault traces | SED's catalog and manual picks |
 | relocated catalog | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/pinnacles2026/pinnacles2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/manhattanbeach2026/manhattanbeach2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/redwoodvalley2026/redwoodvalley2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/ocotillo2026/ocotillo2026_relocated.csv) | [CSV](https://raw.githubusercontent.com/seismoseo/PocketQuake-global/main/examples/lesdiablerets2026/lesdiablerets2026_relocated.csv) |
 

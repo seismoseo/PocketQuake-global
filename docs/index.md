@@ -69,12 +69,12 @@ PocketQuake-global's cross-correlation relocation (blue). The relocated events f
     381 events over five months, Mw 5.59 strike-slip beside the creeping Maacama fault. The network's single-model
     region; a fault plane that dips, not a vertical one.
 
-- :material-vector-line: **[Ocotillo 2026](examples/ocotillo2026.md)** — two nearby bursts
+- :material-vector-line: **[Ocotillo 2026](examples/ocotillo2026.md)** — three nearby bursts
 
     ---
 
-    26 events after two ML 3.6 earthquakes 5.6 days and 111 m apart, beneath the Elsinore fault zone. Southern
-    California data.
+    49 events in three bursts after an ML 3.61, an ML 3.64 and an ML 3.77 within 0.4 km of each other, beneath the
+    Elsinore fault zone; the last burst added with `--augment`. Southern California data.
 
 </div>
 
