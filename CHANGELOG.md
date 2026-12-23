@@ -24,6 +24,11 @@ Versioning follows [Semantic Versioning](https://semver.org/). The single source
   that runs longer than 300 s and 50 times the slowest earlier one (3600 s for the first) is stopped, and the step is
   run again with LSQR and adaptive damping, as when SVD exceeds its size limit. Runs that do not hang are unchanged.
   The check that reads the solver from `hypoDD.inp` now finds it in catalog-only (dt.ct) files too.
+- **Fixed: a station of a one-letter network no longer stops the location** (korea-cluster-relocation, through
+  the PocketQuake submodule). A one-letter network code (the Swiss school network S) moved the columns of its line
+  in the HYPOINVERSE station file, so HYPOINVERSE read no station and located nothing; in the HypoDD files the
+  station label had a blank inside. Both are now written to their columns. Runs with two-letter networks only are
+  unchanged: their lines are byte-identical.
 - **New example: `examples/lesdiablerets2026/`**, a swarm in the western Swiss Alps (47 SED events, ML 3.54 on
   22 Oct 2026): SED's catalog and manual picks, waveforms through EIDA's routing, Bagagli et al. (2025)'s minimum 1-D
   model for the Alps with its surface at the stations' median elevation (`velmodel.py`), and Vp/Vs from SED's picks.
